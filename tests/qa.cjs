@@ -4,7 +4,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  try{
  const page=await browser.newPage({viewport:{width:1370,height:1000}}),errs=[];
  page.on('pageerror',e=>{console.error(e);errs.push(e.message)});
- await page.goto('file://'+path.resolve('index.html'));await page.evaluate(()=>document.fonts.ready);
+ await page.goto(process.env.QA_URL||'file://'+path.resolve('index.html'));await page.evaluate(()=>document.fonts.ready);
  const txt=async s=>(await page.locator(s).first().innerText()).trim();
  assert.equal(await txt('#brand'),'California Laws to Know');
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
@@ -17,6 +17,38 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
+ assert(await page.getByLabel('Question, topic or bill number',{exact:true}).isVisible());
+ assert(await page.locator('label[for=q]').isVisible());
+ await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+ assert(await page.locator('#browse').evaluate(el=>document.activeElement===el));
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:820});
+  await page.locator('#pages').scrollIntoViewIfNeeded();
+  assert.equal((await page.locator('.searchBar').boundingBox()).y,0);
+  assert.match(await txt('#pages .range'),/1–12 of 1,013/);
+  await page.click('button[data-page="2"]');
+  assert.equal(await txt('#pages .range'),'13–24 of 1,013');
+  assert(await page.evaluate(()=>document.querySelector('#browse').getBoundingClientRect().top>=document.querySelector('.searchBar').getBoundingClientRect().bottom));
+  assert(await page.locator('.record p').evaluateAll(ps=>ps.every(p=>p.scrollHeight<=p.clientHeight+1)));
+  await page.click('.searchBar a');
+  assert(await page.locator('#filters').evaluate(el=>document.activeElement===el));
+  await page.selectOption('#kind','rate');
+  await page.fill('#q','AB 2025');await page.press('#q','Enter');
+  assert.match(await txt('#list'),/No matches with these filters/);
+  assert(await page.isDisabled('#csv'));
+  await page.click('[data-widen]');
+  assert.equal(await page.inputValue('#q'),'AB 2025');
+  assert.equal(await txt('.bill'),'AB 2025');
+  await page.selectOption('#kind','law');
+  await page.click('[data-remove=kind]');
+  assert.equal(await page.inputValue('#kind'),'');
+  assert.equal(await txt('.bill'),'AB 2025');
+  await page.click('[data-remove=q]');assert.equal(await txt('#total'),'1,013');
+  await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');await page.click('[data-edit]');
+  assert(await page.locator('#q').evaluate(el=>document.activeElement===el&&el.selectionEnd===el.value.length&&el.selectionStart===0));
+  await page.click('#clear');assert.equal(await txt('#total'),'1,013');
+ }
+ console.log('Skip link, persistent search, result range, full summaries and filter recovery OK');
  await page.setViewportSize({width:1280,height:875});
  assert.equal(await page.locator('#list .coverageLine').count(),12);
  const verified=await page.evaluate(()=>{
@@ -98,10 +130,15 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  await page.selectOption('#kind','provision');assert.equal(await txt('#total'),'97');
  const downloading=page.waitForEvent('download');await page.click('#csv');const file=await (await downloading).path();console.log('CSV rows',fs.readFileSync(file,'utf8').split('\r\n').length);
  const csv=fs.readFileSync(file,'utf8');assert.equal(csv.split('\r\n').length,98);
+ assert.match(await txt('#toast'),/Exporting 97 changes/);
  assert(csv.includes('Independent coverage')&&csv.includes('Bill trackers and indexes')&&csv.includes('https://calmatters.org/')&&csv.includes('https://calmatters.digitaldemocracy.org/'));
  await page.click('button[data-page="2"]');assert.equal(await txt('[aria-current=page]'),'2');
  await page.selectOption('#kind','');await page.selectOption('#topic','T');await page.selectOption('#order','number');console.log('tech',await txt('#total'));
- await page.click('#settings');await page.selectOption('#size','local');await page.click('#enable');assert.match(await txt('#mStatus'),/first/);await page.keyboard.press('Escape');
+ await page.click('#settings');await page.selectOption('#size','local');await page.click('#enable');assert.match(await txt('#mStatus'),/first/);
+ assert.equal(await page.getAttribute('#file','aria-invalid'),'true');
+ assert(await page.locator('#file').evaluate(el=>document.activeElement===el));
+ await page.selectOption('#size','E2B');assert.equal(await page.getAttribute('#file','aria-invalid'),null);
+ await page.keyboard.press('Escape');
  await page.click('#sources');await page.keyboard.press('Escape');await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
  await page.setViewportSize({width:375,height:840});await page.click('#brand');await page.click('#moreAud');await page.click('[data-aud=v]');await page.click('[data-details]');await shot('mDetail');await page.keyboard.press('Escape');
  await page.click('#brand');await page.click('[data-aud=p]');assert.equal(await txt('#total'),'18');assert.equal(await txt('.bill'),'AB 2604');

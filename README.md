@@ -10,6 +10,7 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
 - Search for `AB 2025`, `Senate Bill 1296` or `Chapter 572 2026`. For reused numbers you can add the year, as in `AB 1817 2022`.
+- Select **Filters** to jump back to the audience groups. Remove a filter beside the results or choose **Reset all**. If your question matches only entries outside the current filters, **Search all changes** keeps your question and widens the search.
 - Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.

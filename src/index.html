@@ -20,13 +20,17 @@
   </nav>
 </header>
 <main>
-<form id="ask" role="search" class="wrap">
-  <label for="q" class="sr">Ask about California laws or enter a bill number</label>
-  <input type="search" maxlength="400" id="q" autocomplete="off" spellcheck="true" placeholder="Ask a question or enter a bill number">
+<div class="searchBar">
+<div class="wrap">
+<div class="line"><label for="q">Question, topic or bill number</label><a href="#filters">Filters</a></div>
+<form id="ask" role="search">
+  <input type="search" maxlength="400" id="q" autocomplete="off" spellcheck="true" enterkeyhint="search" placeholder="Does my child need a booster seat?">
   <button type="button" id="clear" aria-label="Clear search" hidden data-icon="x"></button>
   <button class="primary search">Search</button>
 </form>
-<section class="wrap audience" aria-labelledby="who">
+</div>
+</div>
+<section class="wrap audience" id="filters" tabindex="-1" aria-labelledby="who">
   <div class="line"><h2 id="who">Who’s affected?</h2><button id="moreAud" aria-controls="groups" class="action"></button></div>
   <div id="groups" role="group" aria-labelledby="who"></div>
 </section>
@@ -36,10 +40,10 @@
 <div class="select"><select aria-label="Filter by type" id="kind"><option value="">All types</option><option value="law">New laws</option><option value="provision">Earlier laws</option><option value="rate">Wage rate</option></select></div>
 <div class="select" id="orderWrap"><select aria-label="Sort results" id="order"><option value="">Featured</option><option value="number">Bill number</option><option value="alpha">Title A–Z</option><option value="chapter">Chapter</option></select></div>
 <button id="csv" aria-label="Download these results as CSV" title="Download these results as CSV">Export CSV</button></div></div>
-<div id="applied" hidden></div><div id="modelNote" hidden role="status"></div><div class="sr" aria-live="polite" id="announcement"></div>
+<div id="applied" role="group" aria-label="Active filters" hidden></div><div id="modelNote" hidden role="status"></div><div class="sr" role="status" aria-atomic="true" id="announcement"></div>
 <div id="list"></div><nav aria-label="Result pages" id="pages"></nav>
 </section></main>
-<footer><div class="wrap"><p>Independent guide · Updated December 29, 2026</p><button class="action" id="scopeBottom">How dates and sources were checked</button></div></footer>
+<footer><div class="wrap"><p>Independent guide · Updated December 29, 2026</p><button class="action" id="scopeBottom">How dates and sources were checked</button><a href="#brand">Back to top</a></div></footer>
 <dialog id="detail" aria-labelledby="detailTitle"></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><div class="dialogHead"><h2 id="aboutTitle">Sources &amp; scope</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div><div class="inside prose">
 <p>This independent directory covers California state statutes scheduled to take effect on January 1, 2027. The list reflects public records available on December 29, 2026.</p>
@@ -61,10 +65,10 @@
 <div class="inside prose"><p>Search works offline with everyday words, related terms and bill numbers.</p>
 <h3>Use Gemma 4 on this device</h3><p>Optional AI can pick the closest match from up to six search results. It runs in your browser using WebGPU. The directory supplies the text and citations. These are standard Gemma models. This browser runs them for search only.</p>
 <div id="aiForm"><label for="size">Model</label><select id="size"><option value="E2B">Gemma 4 E2B · 2.39 GB</option><option value="E4B">Gemma 4 E4B · 3.36 GB</option><option value="local">Local .litertlm model</option></select>
-<label id="fileRow" hidden>Choose a WebGPU-compatible LiteRT-LM file<input id="file" type="file" accept=".litertlm"></label>
+<label id="fileRow" hidden>Choose a WebGPU-compatible LiteRT-LM file<input id="file" type="file" accept=".litertlm" aria-describedby="mStatus"></label>
 <label id="remember"><input type="checkbox" id="cache"> Cache the model if supported by this browser</label>
 <p class="small">Enabling loads the runtime from jsDelivr and the selected public model from Hugging Face, unless you choose a local model file. Questions stay on your device. Allow several GB of available memory. Without caching, the model downloads again next session.</p></div>
-<div class="modelStatus" role="status"><span id="mStatus">Offline search is active.</span><progress hidden id="loading" max="100"></progress></div><div class="modelActions"><button id="enable" class="primary">Enable Gemma</button><button class="action" data-close>Done</button></div>
+<div class="modelStatus" role="status"><span id="mStatus">Offline search is active.</span><progress hidden id="loading" aria-label="Loading Gemma" max="100"></progress></div><div class="modelActions"><button id="enable" class="primary">Enable Gemma</button><button class="action" data-close>Done</button></div>
 </div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script id="data" type="application/json">/*DATA*/</script>

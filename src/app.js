@@ -122,17 +122,45 @@ function view(r,focusCoverage=false){
  }
 }
 function card(r){return '<article class="record">'+meta(r)+'<h3><button data-details="'+r.id+'">'+esc(r.title)+'</button></h3><p>'+esc(r.summary)+'</p>'+coverageLine(r)+'<button class="mark" data-save="'+r.id+'">'+ic('bookmark')+'</button></article>'}
-function move(){if($('browse').getBoundingClientRect().top<0||$('browse').getBoundingClientRect().top>innerHeight*.45)$('browse').scrollIntoView({block:'start'})}
+const bar=document.querySelector('.searchBar');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--search-height',bar.offsetHeight+'px')).observe(bar);
+function move(){
+ const top=$('browse').getBoundingClientRect().top;
+ const inset=getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
+ if(top<inset||top>innerHeight*.45)$('browse').scrollIntoView({block:'start'});
+}
+function focusResults(){
+ $('browse').focus({preventScroll:true});move();
+}
 function pageLink(p,txt,desc){return '<button class="page" data-page="'+p+'" aria-label="'+(desc||'Page '+p)+'"'+(state.page===p?' aria-current="page"':'')+'>'+txt+'</button>'}
+function emptyResults(){
+ const {q,aud,topic,kind,book}=state;
+ const outside=q&&(aud||topic||kind||book)?search(q).length:0;
+ let title='No close matches',message='Try a shorter question, a topic like rent or a bill number like AB 2025.',action='edit',cta='Edit search';
+ if(outside){
+  title='No matches with these filters';
+  message='Your search matches '+count(outside)+(outside===1?' change':' changes')+' in the full directory.';
+  action='widen';cta='Search all changes';
+ }else if(book&&!marks.size&&!q){
+  title='No saved changes yet';message='Use the bookmark on any entry to keep it here on this device.';
+  action='reset';cta='Browse all changes';
+ }else if(!q){
+  title='No matches with these filters';message='Remove a filter above or browse the full directory.';
+  action='reset';cta='Browse all changes';
+ }
+ return '<div class="empty"><h3>'+title+'</h3><p>'+message+'</p><button class="primary" data-'+action+'>'+cta+'</button></div>';
+}
 function paint(){
  let pages=Math.ceil(results.length/per);state.page=Math.max(1,Math.min(state.page,pages));
  const offset=(state.page-1)*per;
- $('total').textContent=count(results.length);$('announcement').textContent=count(results.length)+' changes. Page '+state.page;
+ const range=count(offset+1)+'–'+count(Math.min(offset+per,results.length))+' of '+count(results.length);
+ $('total').textContent=count(results.length);
  $('csv').disabled=results.length===0;
- let emptyBook=state.book&&!marks.size;
- $('list').innerHTML=results.length?results.slice(offset,offset+per).map(card).join(''):'<div class="empty"><h3>'+(emptyBook?'No saved changes yet':'No close matches')+'</h3><p>'+(emptyBook?'Use the bookmark on any entry to keep it here on this device.':'Try a broader topic or bill number. The directory covers California state law and selected January provisions.')+'</p><button class="primary" data-reset>'+(emptyBook?'Browse all changes':'Clear search and filters')+'</button></div>';
+ $('list').innerHTML=results.length?results.slice(offset,offset+per).map(card).join(''):emptyResults();
+ $('announcement').textContent=results.length?'Showing '+range+'. Page '+state.page+' of '+pages+'.':$('list').querySelector('h3').textContent+'. '+$('list').querySelector('p').textContent;
  let buttons='';
  if(pages>1){
+  buttons='<span class="range">'+range+'</span>';
   if(state.page>1)buttons+=pageLink(state.page-1,ic('left'),'Previous page');
   let last=0;
   const from=Math.max(1,Math.min(pages-3,state.page-1));
@@ -159,9 +187,10 @@ function render(){
 
  $('rName').textContent=book?'Saved changes':q?'Search results':aud?audiences[aud]:kind?$('kind').selectedOptions[0].textContent:topic?topics[topic]:'All changes';
  $('clear').hidden=!$('q').value;
- let message=[q?'“'+esc(q)+'”':'',aud&&(q||book)?audiences[aud]:'',topic&&innerWidth<=740?topics[topic]:'',kind&&innerWidth<=740?$('kind').selectedOptions[0].textContent:'',book?'Saved on this device':''].filter(Boolean).join(' · ');
- $('applied').hidden=!(message||topic||kind||aud||order);
- $('applied').innerHTML=(message?'<span>'+message+'</span>':'')+'<button class="action" data-reset>Reset all</button>';
+ const active=[['q',q&&'“'+q+'”'],['book',book&&'Saved only'],['aud',audiences[aud]],['topic',topics[topic]],['kind',kind&&$('kind').selectedOptions[0].textContent]].filter(([,label])=>label);
+ $('applied').hidden=!active.length&&!order;
+ $('applied').innerHTML=active.map(([key,label])=>'<button data-remove="'+key+'"><span class="sr">Remove </span><span>'+esc(label)+'</span>'+ic('x')+'</button>').join('')+
+  '<button class="action" data-reset>Reset all</button>';
  results=search(q,{aud,topic,kind,saved:book?marks:null});
  if(order==='alpha')results.sort((a,b)=>a.title.localeCompare(b.title));
  if(order==='number')results.sort((a,b)=>a.bill.localeCompare(b.bill,'en',{numeric:true})||b.year-a.year);
@@ -180,7 +209,7 @@ function render(){
 }
 function change(next,scroll=false){state={...state,...next,page:1};render();if(scroll)move()}
 function reset(){ $('q').value='';change({q:'',aud:'',topic:'',kind:'',order:'',book:false}) }
-function ask(q){q=q.trim();$('q').value=q;change({q,order:''},true)}
+function ask(q){q=q.trim();$('q').value=q;change({q,order:''});focusResults()}
 $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 $('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)change({q:''})};
 $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
@@ -194,9 +223,15 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return;
  const d=el.dataset;
  if('close' in d)el.closest('dialog').close();
- if('reset' in d){reset();if(innerWidth<740)$('groups').scrollIntoView({block:'center'})}
+ if('reset' in d){reset();$('filters').focus({preventScroll:true});$('filters').scrollIntoView({block:'start'})}
+ if('edit' in d){$('q').focus();$('q').select()}
+ if('widen' in d){$('q').value=state.q;change({aud:'',topic:'',kind:'',book:false});focusResults()}
+ if(d.remove){
+  if(d.remove==='q')$('q').value='';
+  change({[d.remove]:d.remove==='book'?false:''});focusResults();
+ }
  if('aud' in d){change({aud:state.aud===d.aud?'':d.aud});if($('groups').classList.contains('all')&&innerWidth<=740)move()}
- if(d.page){state.page=+d.page;paint();$('browse').focus({preventScroll:true});move()}
+ if(d.page){state.page=+d.page;paint();focusResults()}
  if(d.save)save(d.save);
  if(d.details)view(byId.get(d.details));
  if(d.coverage)view(byId.get(d.coverage),true);
@@ -209,6 +244,7 @@ $('csv').onclick=()=>{
   coverage(r).resources.map(s=>s.label+' '+s.url).join(' | ')])];
  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
  const a=document.createElement('a');a.href=url;a.download='california-laws-to-know-2027-'+results.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+ toast('Exporting '+count(results.length)+(results.length===1?' change':' changes')+' to CSV');
 };
 function gpuUI(v,msg){
  mode=v;$('aiForm').hidden=v!=='off';$('loading').hidden=v!=='loading';$('mStatus').textContent=msg;
@@ -216,12 +252,20 @@ function gpuUI(v,msg){
  $('settings').classList.toggle('on',v!=='off');
  $('enable').textContent=v==='ready'?'Turn off Gemma':v==='loading'?'Cancel loading':'Enable Gemma';
 }
-$('size').onchange=()=>{$('fileRow').hidden=$('size').value!=='local';$('remember').hidden=$('size').value==='local'};
+function clearFileError(){
+ if($('file').hasAttribute('aria-invalid')){
+  $('file').removeAttribute('aria-invalid');$('mStatus').textContent='Offline search is active.';
+ }
+}
+$('file').onchange=clearFileError;
+$('size').onchange=()=>{clearFileError();$('fileRow').hidden=$('size').value!=='local';$('remember').hidden=$('size').value==='local'};
 $('enable').onclick=async()=>{
  if(mode==='loading'){loadController.abort();gpuUI('off','Loading cancelled. Offline search is active.');return}
  if(engine){rankController?.abort();const prior=engine;engine=null;gpuUI('off','Offline search is active.');render();try{await prior.close()}catch{}return}
  let file=$('size').value==='local'?$('file').files[0]:null;
- if($('size').value==='local'&&!file){gpuUI('off','Select your .litertlm file first.');return}
+ if($('size').value==='local'&&(!file||!file.name.toLowerCase().endsWith('.litertlm'))){
+  gpuUI('off','Select a .litertlm model file first.');$('file').setAttribute('aria-invalid','true');$('file').focus();return
+ }
  size=file?'Local':$('size').value;
  const c=loadController=new AbortController();$('loading').removeAttribute('value');
  gpuUI('loading','Preparing WebGPU. You can keep browsing.');
@@ -236,5 +280,5 @@ $('enable').onclick=async()=>{
   if(!$('prefs').open)toast('Gemma could not start. Offline search is available.')
  }
 };
-const fit=()=>{$('q').placeholder=innerWidth<=360?'Question or bill number':innerWidth<=530?'Ask a question or enter a bill #':'Ask a question or enter a bill number'};
+const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
 fit();window.addEventListener('resize',fit);render();
