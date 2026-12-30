@@ -158,9 +158,13 @@ node tests/recovery.cjs
 
 The integration and assistant UI tests simulate the runtime and avoid downloading a model. For a **real multi-GB download** in temporary Chrome, run `node tests/assistant-live.cjs E2B` for a conversation or `node tests/webgpu.cjs E2B` for four ranking choices. Either test also accepts `E4B`. Set `QA_URL` to the hosted site to test the live assistant.
 
-## Deploy to Vercel
+## Automatic deployments
 
-Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. Cloudflare serves the latest successful build at [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
+Every push to `main` starts a Vercel build and a [Cloudflare deployment](https://github.com/acarva203/california-laws-to-know/actions/workflows/cloudflare.yml). The two run independently. Readers use [California Laws to Know](https://guide.california-laws-to-know.workers.dev/) for both the live directory and outage recovery.
+
+### Vercel
+
+Vercel publishes the interactive guide. The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
 Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes both directories, the Help PDF, the recovery pages and their service worker. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
@@ -177,17 +181,21 @@ Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node 
 
 ### Cloudflare in front of Vercel
 
-Share [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The `guide` Worker forwards public GET and HEAD requests to the fixed Vercel origin. Each successful Vercel deployment is visible through this address without a second build. Visitors who used the original address can still open it to find their saved laws. Browsers keep saved laws and offline files separate for each address.
+Share [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The `guide` Worker forwards public GET and HEAD requests to the fixed Vercel origin. The live directory updates as soon as Vercel publishes it. Visitors who used the original address can still open it to find their saved laws. Browsers keep saved laws and offline files separate for each address.
 
 The Worker includes the error pages, text directory and PDF from its last deployment. A [missing URL](https://guide.california-laws-to-know.workers.dev/unknown/first-visit) returns the custom page with HTTP 404. For an upstream 500, 502, 503 or 504, the matching page keeps the original status. Other server errors use the 503 page with the original status. A connection failure returns 502 and a 10-second wait for response headers returns 504. Recovery responses have an `X-Guide-Recovery` header and are never cached by the HTTP cache.
 
-For a change to the proxy or its backup files, refresh the bundled copies from the repository root with an authorized Cloudflare account. [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/) runs the public build before deployment. The deployment uses the account’s existing Workers subdomain.
+The [GitHub Actions workflow](.github/workflows/cloudflare.yml) builds the public files, tests the directory and recovery logic, and deploys the Worker with the latest backup pages, text directory and Help PDF. Deployments run in sequence. The final check requests a missing page and compares the response with the 404 page built from that commit.
+
+The `cloudflare-production` environment only allows the `main` branch. Its two encrypted secrets are `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token has the [Editor role for the guide Worker](https://developers.cloudflare.com/workers/authorization/) only. The publish step is the only step that receives these values.
+
+If a run fails, review the [deployment log](https://github.com/acarva203/california-laws-to-know/actions/workflows/cloudflare.yml). Retry the latest run after resolving the error. Rerunning a previous commit can restore older backup files. To check a local build without publishing, use Node.js 24 and run these commands from the repository root.
 
 ```sh
 python3 build.py --vercel
 node tests/cloudflare.mjs
-npx wrangler@4 deploy --dry-run
-npx wrangler@4 deploy
+npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
+cloudflare/node_modules/.bin/wrangler deploy --dry-run
 ```
 
 Only the public guide and recovery files are involved. No DNS changes or paid bindings are required. The [Workers Free allowance](https://developers.cloudflare.com/workers/platform/pricing/) covers 100,000 requests per day across the account. Every request through this address invokes the Worker. If Cloudflare itself fails or the account runs out of daily requests, the Worker cannot serve the custom pages.
