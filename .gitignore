@@ -22,3 +22,7 @@ node_modules/
 run-E2B/
 run-E4B/
 checkpoints/
+
+# Local editorial runs
+prompts.json
+drafts.jsonl
