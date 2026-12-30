@@ -6,6 +6,8 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 ## Open the guide
 
+[Open California Laws to Know](https://california-laws-to-know.vercel.app/) or [try a direct link to AB 435](https://california-laws-to-know.vercel.app/#law/2025-AB435).
+
 [Download the project ZIP](https://github.com/acarva203/california-laws-to-know/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. The guide works offline without installation. Choose one of 15 audiences under **Who’s affected?** or ask a question in English. On a phone, **All groups** shows the full set. A record can be useful to more than one group.
 
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”

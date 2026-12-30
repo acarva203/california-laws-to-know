@@ -5,6 +5,11 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  const page=await browser.newPage({viewport:{width:1370,height:1000}}),errs=[];
  page.on('pageerror',e=>{console.error(e);errs.push(e.message)});
  await page.goto(process.env.QA_URL||'file://'+path.resolve('index.html'));await page.evaluate(()=>document.fonts.ready);
+ const closeDialog=async()=>{
+  await page.keyboard.press('Escape');
+  // Closing a hosted law also traverses same-document browser history.
+  await page.waitForFunction(()=>!document.querySelector('dialog[open]')&&!location.hash.startsWith('#law/'));
+ };
  const txt=async s=>(await page.locator(s).first().innerText()).trim();
  assert.equal(await txt('#brand'),'California Laws to Know');
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
@@ -76,7 +81,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert.equal(await page.getAttribute('#detail a.primary','href'),revised.url);
  await page.click('#detail details summary');
  assert.equal(await page.locator('#detail .evidence').textContent(),revised.evidence);
- await page.keyboard.press('Escape');await page.click('#brand');
+ await closeDialog();await page.click('#brand');
  // Intercept the test click in the DOM to keep the browser offline.
  for(const w of [1280,375,320]){
   await page.setViewportSize({width:w,height:830});
@@ -97,7 +102,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   assert.match(await txt('.coverageDetail'),/booster seat/i);
   assert((await page.locator('.coverageDetail li').count())>=3);
   if(w!==320)await shot('coverage'+w);
-  await page.keyboard.press('Escape');
+  await closeDialog();
  }
  await page.setViewportSize({width:1280,height:875});
  for(const [q,session] of [['AB 2496 2022','20212022'],['AB 2496 2026','20252026']]){
@@ -105,7 +110,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   await page.locator('[data-details]').first().click();
   assert.equal(await page.locator('.resources a').first().getAttribute('href'),'https://calmatters.digitaldemocracy.org/bills/ca_'+session+'0ab2496');
   assert.equal((await page.locator('.coverageDetail a[href*="abc7.com"]').count())>0,q.endsWith('2022'));
-  await page.keyboard.press('Escape');
+  await closeDialog();
  }
  await page.click('#brand');
  await page.fill('#q','AB 849 2025');await page.press('#q','Enter');
@@ -116,7 +121,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  await noStory.locator('a').first().click({trial:true});
  await noStory.locator('[data-details]').click();
  assert.match(await txt('.coverageDetail'),/No article linked yet/);
- await page.keyboard.press('Escape');
+ await closeDialog();
  await page.fill('#q','AB 929 2026');await page.press('#q','Enter');
  assert.equal(await page.locator('.coverageLine a[href$=".pdf#page=96"]').count(),1);
  await page.click('#brand');
@@ -127,7 +132,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   await page.fill('#q',q);await page.press('#q','Enter');console.log(q,await txt('.bill'));assert.equal(await txt('.bill'),bill)
  }
  await page.click('[data-details]');assert.match(await txt('#detail'),/April 1/);await shot('detail');
- console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await page.keyboard.press('Escape');await page.reload();
+ console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await closeDialog();await page.reload();
  assert.equal(await txt('#nSaved'),'1');await page.click('#saved');assert.equal(await txt('#total'),'1');await page.click('.mark');
  assert.match(await txt('#list'),/No saved/);await page.click('#list [data-reset]');
  await page.selectOption('#kind','law');assert.equal(await txt('#total'),'915');
@@ -142,11 +147,11 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert.equal(await page.getAttribute('#file','aria-invalid'),'true');
  assert(await page.locator('#file').evaluate(el=>document.activeElement===el));
  await page.selectOption('#size','E2B');assert.equal(await page.getAttribute('#file','aria-invalid'),null);
- await page.keyboard.press('Escape');
- await page.click('#sources');await page.keyboard.press('Escape');await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
- await page.setViewportSize({width:375,height:840});await page.click('#brand');await page.click('#moreAud');await page.click('[data-aud=v]');await page.click('[data-details]');await shot('mDetail');await page.keyboard.press('Escape');
+ await closeDialog();
+ await page.click('#sources');await closeDialog();await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
+ await page.setViewportSize({width:375,height:840});await page.click('#brand');await page.click('#moreAud');await page.click('[data-aud=v]');await page.click('[data-details]');await shot('mDetail');await closeDialog();
  await page.click('#brand');await page.click('[data-aud=p]');assert.equal(await txt('#total'),'18');assert.equal(await txt('.bill'),'AB 2604');
- await page.click('button[data-reset]');await page.fill('#q','AB 2074 2026');await page.press('#q','Enter');await page.click('[data-details]');assert.match(await txt('#detail'),/AB 2074/);await page.keyboard.press('Escape');
+ await page.click('button[data-reset]');await page.fill('#q','AB 2074 2026');await page.press('#q','Enter');await page.click('[data-details]');assert.match(await txt('#detail'),/AB 2074/);await closeDialog();
  await page.fill('#q','<img onerror=alert(1)>');await page.press('#q','Enter');assert.equal(await page.locator('#applied img').count(),0);
  if(process.env.QA_URL){
   const root=new URL('/',process.env.QA_URL);
