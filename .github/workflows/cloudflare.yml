@@ -31,6 +31,7 @@ jobs:
         run: |
           python3 build.py --vercel
           node tests/check.cjs
+          node tests/pages.cjs
           node tests/cloudflare.mjs
       - name: Install the locked Wrangler CLI
         run: npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund

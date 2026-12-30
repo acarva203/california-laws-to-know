@@ -110,6 +110,7 @@ function coverageDetail(r){
 const hosted=location.protocol==='https:'||location.protocol==='http:';
 if(hosted)$('textVersion').href='/laws.html';
 const lawHash=id=>'#law/'+id;
+const lawPath=id=>'/laws/'+id.toLowerCase()+'/';
 // Only reviewed provisions belong here. A date mentioned in a digest may
 // refer to a proposal, a different law or a condition that has not been met.
 const calendar=JSON.parse($('dates').textContent);
@@ -157,7 +158,8 @@ document.addEventListener('visibilitychange',checkDay);
 setInterval(checkDay,60000);
 function calendarDetails(r){
  const events=calendar.events.filter(e=>e.id===r.id);
- const other=r.dates.filter(d=>!events.some(e=>e.date===new Date(d+' UTC').toISOString().slice(0,10)));
+ const fullDate=new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'});
+ const other=r.dates.filter(d=>!events.some(e=>fullDate.format(new Date(e.date))===d));
  return events.map(e=>'<p><strong>'+eventTime(e)+'</strong><br>'+esc(e.text)+'<br><span class="small">'+esc(e.section)+'</span></p>').join('')+
   (other.length?'<p>Other dates mentioned in the digest include '+esc(other.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'');
 }
@@ -186,7 +188,7 @@ $('detail').addEventListener('close',()=>{
 });
 window.addEventListener('hashchange',readLawLink);
 async function copyLaw(id){
- const url=location.origin+location.pathname+lawHash(id);
+ const url=location.origin+lawPath(id);
  const status=$('copyStatus');
  try{
   await navigator.clipboard.writeText(url);
@@ -197,11 +199,7 @@ async function copyLaw(id){
   field.value=url;field.focus();field.select();
  }
 }
-const lawNotes={
- '2026-AB2067':'The digest lists an earlier date. Section 1 of the enacted law sets July 1, 2032, as the end date for these bidding rules.',
- '2025-AB435':'Check all five points. The child sits all the way back, knees bend at the edge, the shoulder belt crosses the chest and shoulder away from the neck, the lap belt sits low against the thighs, and the child can stay that way for the whole trip.',
- '2026-AB1709':'The court status of online safety laws can change. This entry reflects the enacted text only.'
-};
+const lawNotes=JSON.parse($('lawNotes').textContent);
 function view(r,focusCoverage=false){
  const detail=$('detail');const law=r.kind==='law';const money=r.kind==='rate';
  let evidence=law?'Legislative Counsel’s digest':money?'State wage announcement':r.codes.length?'January provisions in the state code':'Legislative Counsel’s digest';
@@ -217,7 +215,7 @@ function view(r,focusCoverage=false){
  '<p>'+esc(r.summary)+'</p>'+(extra?'<p>'+extra+'</p>':'')+
  (r.gemma?'<p class="small">Gemma draft reviewed by GPT against the Legislative Counsel’s digest.</p>':'')+
  '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button>'+
- (hosted?'<button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'<button class="action" data-discuss="'+r.id+'">Ask Gemma</button></div>'+
+ (hosted?'<a class="action" href="'+lawPath(r.id)+'">Full page</a><button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'<button class="action" data-discuss="'+r.id+'">Ask Gemma</button></div>'+
  '<div class="small" id="copyStatus" role="status"></div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
  calendarDetails(r)+

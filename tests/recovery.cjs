@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http');
 const data=require('../src/data.json');
 const hosted=process.env.QA_URL;
-const files=fs.readdirSync('dist');
+const files=fs.readdirSync('dist').filter(f=>fs.statSync('dist/'+f).isFile());
 let fault=null;
 const server=http.createServer((req,res)=>{
  const path=req.url.split('?')[0];
@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
    const name=(await caches.keys()).find(n=>n.startsWith('ca-laws-to-know-recovery-'));
    return (await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname).sort();
   });
-  assert.deepEqual(stored,files.filter(f=>!['index.html','recovery-worker.js'].includes(f)).map(f=>'/'+f).sort());
+  assert.deepEqual(stored,files.filter(f=>f!=='index.html'&&/\.(html|pdf)$/.test(f)).map(f=>'/'+f).sort());
   assert.equal((await page.goto(root+'/missing-after-install')).status(),404);
   await page.context().setOffline(true);
   const offline=await page.goto(root+'/?test=offline');

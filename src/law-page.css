@@ -1,0 +1,33 @@
+.law { padding: 22px 0 30px; overflow-wrap: anywhere }
+.law nav { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .9rem; color: var(--secondary); margin-bottom: 28px }
+.law article { display: grid; grid-template-columns: minmax(0, 1fr) 27%; gap: 30px 6% }
+.law h1 { line-height: 1.13; text-wrap: pretty }
+.law .lead { font-size: 1.15rem; line-height: 1.52; margin-top: 18px }
+.law .actions { margin-top: 22px; gap: 5px 24px; font-size: .94rem }
+.law aside { border-left: 1px solid var(--line); padding-left: 24px; align-self: start; font-size: .95rem }
+.law h2 { font-size: 1.25rem }
+.law aside h2 { display: flex; gap: 9px; align-items: center; font-size: 1.07rem }
+.law aside svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.law aside p { margin: 8px 0 0 }
+.law aside h2 + p + h2 { margin-top: 22px }
+.law .more { grid-column: 1 }
+.law section, .noticeText { border-top: 1px solid var(--line); padding: 21px 0 25px }
+.law ul { list-style: none; padding: 0; margin: 0 }
+.law li { margin-top: 14px }
+.law small, .noticeText, .law details p { font-size: .9rem; color: var(--secondary) }
+.law summary { display: inline list-item; cursor: pointer; color: var(--blue); text-decoration: underline; padding: 10px 0; text-underline-offset: .22em }
+.law details { margin-top: 10px }
+.law details p { margin: 0; white-space: pre-line }
+.noticeText p { margin: 0 0 8px; max-width: none }
+@media (max-width: 740px) {
+  .law article { display: block }
+  .law nav { margin-bottom: 22px }
+  .law .lead { font-size: 1.05rem }
+  .law aside { margin-top: 21px; padding: 20px 0; border-left: 0; border-top: 1px solid var(--line) }
+}
+@media print {
+  .law article { display: block }
+  .law aside { margin: 18px 0 }
+  .law nav, .law .actions, header > a:not(#brand) { display: none }
+  .law li, .law h2, .law h1 { break-inside: avoid }
+}

@@ -10,7 +10,7 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 The calendar is an editorial selection. To update it, check the enacted text and any later amendments, then add the date, entry ID, type, plain-language description and section to [the calendar](src/upcoming.json). Update its review date and run both builds. Dates extracted from digests are research leads and never populate the calendar automatically.
 
-[Open California Laws to Know](https://guide.california-laws-to-know.workers.dev/) or [try a direct link to AB 435](https://guide.california-laws-to-know.workers.dev/#law/2025-AB435).
+[Open California Laws to Know](https://guide.california-laws-to-know.workers.dev/) or [read the permanent page for AB 435](https://guide.california-laws-to-know.workers.dev/laws/2025-ab435/).
 
 Choose [Help](https://guide.california-laws-to-know.workers.dev/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://guide.california-laws-to-know.workers.dev/help.pdf) covers the same steps, including how to read dates and check sources.
 
@@ -24,7 +24,7 @@ The [text version](https://guide.california-laws-to-know.workers.dev/laws.html) 
 - [Ask Gemma](https://guide.california-laws-to-know.workers.dev/#ask-gemma) opens the optional assistant. You can also start with a question from the search results or open a specific law and select **Ask Gemma** to focus on that entry.
 - Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
-- On the hosted site, **Copy link** shares a single entry. Each link identifies the law by year and record ID, even when bill numbers repeat. Questions, filters and bookmarks stay out of the link. Use the browser Back button to return to the list.
+- On the hosted site, **Full page** opens the standalone entry. **Copy link** shares its permanent URL without questions, filters or bookmarks. Earlier links like [#law/2025-AB435](https://guide.california-laws-to-know.workers.dev/#law/2025-AB435) still open a preview in the directory. Use the browser Back button to return to your results.
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
 - The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
 
@@ -168,6 +168,8 @@ Every push to `main` starts a Vercel build and a [Cloudflare deployment](https:/
 
 ### Vercel
 
+The production build generates a script-free page at `/laws/<lowercase-record-id>/` for each record, along with a [sitemap](https://guide.california-laws-to-know.workers.dev/sitemap.xml) and a robots file. The year distinguishes bills with the same number. Preserve record IDs and keep old pages available when adding an edition. The text directory links to each full page. Permanent pages are served by Vercel through the Worker. The offline cache still stores just the recovery documents, PDF and text directory.
+
 Vercel publishes the interactive guide. The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
 Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes both directories, the Help PDF, the recovery pages and their service worker. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
@@ -179,6 +181,8 @@ python3 build.py --vercel
 cmp index.html dist/index.html
 cmp help.pdf dist/help.pdf
 node tests/check.cjs
+node tests/pages.cjs
+python3 -m http.server --bind 127.0.0.1 --directory dist 8765
 ```
 
 Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node tests/help.cjs` to check the hosted guide. Without that variable, both tests use the local HTML file.

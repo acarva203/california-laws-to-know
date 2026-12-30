@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from src.lawpages import ORIGIN, law_path, write_pages
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--vercel', action='store_true', help='Build only the public site in dist/')
@@ -41,13 +42,14 @@ def text_directory(data):
             sections.append(
                 f'<article id="{escape(r["id"])}"><h3>{bill} · {title}</h3>'
                 f'<p class="note">{kind} · {r["year"]}</p><p>{escape(r["summary"])}</p>'
-                f'<a href="{escape(r["url"])}">Official source for {bill}</a></article>')
+                f'<a href="{escape(r["url"])}">Official source for {bill}</a> · '
+                f'<a href="{law_path(r)}">Full entry for {bill} ({r["year"]})</a></article>')
         sections.append('<a href="#top">Back to topics</a></section>')
     return (read('laws.html').replace('<!--COUNT-->', f'{len(data["records"]):,}')
             .replace('<!--TOPICS-->', '\n'.join(topics)).replace('<!--ENTRIES-->', '\n'.join(sections)))
 
 def recovery_files(data):
-    shell = page('standalone.html')
+    shell = page('standalone.html').replace('<!--INDEXING-->', '<meta name="robots" content="noindex">')
     titles = {'404.html': '404 · Page not found', '500.html': 'Directory error',
               '502.html': 'Connection error', '503.html': 'Temporarily unavailable',
               '504.html': 'Request timed out', 'offline.html': 'Connection problem',
@@ -87,6 +89,8 @@ if audience_icons.keys() != {'Everyone', *directory['audiences'].values()}:
 if icons.keys() != {r['id'] for r in directory['records']}:
     raise SystemExit('Update src/law-icons.json to match the directory record IDs.')
 html = page('index.html').replace('<!--HELP-->', read('help.html'))
+html = html.replace('/*ORIGIN*/', ORIGIN)
+html = html.replace('/*NOTES*/', read('law-notes.json').replace('<', '\\u003c'))
 html = html.replace('/*RECOVERY*/', read('recovery.js'))
 menu_icons = set(re.findall(r'data-lucide="([^"]+)"', html))
 if symbols != {'subject-' + name for name in set(icons.values()) | set(audience_icons.values()) | menu_icons}:
@@ -106,8 +110,13 @@ if options.vercel:
     destination = root / 'dist'
     destination.mkdir(exist_ok=True)
     public = recovery_files(directory)
-    if any(p.name != 'index.html' and p.name not in public for p in destination.iterdir()):
+    allowed = {'index.html', 'laws', 'sitemap.xml', 'robots.txt', *public}
+    if any(p.name not in allowed or p.is_symlink() for p in destination.iterdir()):
         raise SystemExit('Unexpected files in dist/. Use an empty output directory for deployment.')
+    shell = (page('standalone.html').replace('<!--LAYOUT-->', 'law')
+             .replace('/*READER_CSS*/', read('law-page.css')))
+    write_pages(destination, shell, directory, json.loads(read('coverage.json')),
+                calendar, json.loads(read('law-notes.json')), sprite, icons)
     for name, content in public.items():
         (destination / name).write_bytes(content)
 out = destination / 'index.html'

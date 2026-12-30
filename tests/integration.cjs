@@ -35,7 +35,8 @@ server.listen(0,'127.0.0.1',async()=>{
  const match=domain+'/index.html#law/2026-SB1296';
  assert.equal(tab.url(),match);
  await tab.click('[data-copy]');await tab.waitForSelector('#copyStatus:not(:empty)');
- assert.equal(await tab.evaluate(()=>navigator.clipboard.readText()),match);
+ assert.equal(await tab.getAttribute('#detail a.action','href'),'/laws/2026-sb1296/');
+ assert.equal(await tab.evaluate(()=>navigator.clipboard.readText()),domain+'/laws/2026-sb1296/');
  await tab.goBack();await tab.waitForSelector('#detail',{state:'hidden'});
  assert.equal(await tab.inputValue('#q'),'Is my cat allowed in my rental?');
  await tab.goForward();await tab.waitForSelector('#detail[open]');
@@ -44,7 +45,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.match(await tab.locator('#detailTitle').innerText(),/booster seat/i);
  await tab.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined})});
  await tab.click('[data-copy]');
- assert.equal(await tab.inputValue('#copyStatus input'),domain+'/index.html#law/2025-AB435');
+ assert.equal(await tab.inputValue('#copyStatus input'),domain+'/laws/2025-ab435/');
  await tab.keyboard.press('Escape');await tab.waitForURL(domain+'/index.html?ref=test');
  await tab.goto(domain+'/index.html#law/missing');
  await tab.waitForURL(domain+'/law-not-found.html');

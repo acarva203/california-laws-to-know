@@ -16,6 +16,9 @@
 !/src/standalone.html
 !/src/laws.html
 !/src/laws.css
+!/src/lawpages.py
+!/src/law-page.css
+!/src/law-notes.json
 !/src/recovery.js
 !/src/recovery-worker.js
 !/src/california.svg

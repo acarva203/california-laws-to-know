@@ -11,8 +11,8 @@ from reportlab.platypus import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
 HELP = ET.parse(ROOT / 'src/help.html')
-SITE = 'https://california-laws-to-know.vercel.app/'
-LAW = SITE + '#law/2025-AB435'
+SITE = 'https://guide.california-laws-to-know.workers.dev/'
+LAW = SITE + 'laws/2025-ab435/'
 TARGET = ROOT / 'help.pdf'
 W, H = letter
 LEFT, RIGHT = 46, W - 46
@@ -54,7 +54,7 @@ def frame(page, heading):
     rule(49)
     label(LEFT, 85, heading, 27, True)
     rule(741)
-    link('california-laws-to-know.vercel.app', SITE, LEFT, 762)
+    link('guide.california-laws-to-know.workers.dev', SITE, LEFT, 762)
     label(RIGHT, 762, f'Help     {page} / 2', 10, right=True)
 
 
