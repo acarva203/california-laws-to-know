@@ -6,6 +6,10 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 ## Open the guide
 
+**Upcoming changes** shows selected start dates and reporting deadlines in the next 90 California calendar days, counting today. Choose **All upcoming dates** to read further ahead. Search, audience, topic, type and saved filters apply to this list too. Open an entry to see who acts, the relevant section and the official source.
+
+The calendar is an editorial selection. To update it, check the enacted text and any later amendments, then add the date, entry ID, type, plain-language description and section to [the calendar](src/upcoming.json). Update its review date and run both builds. Dates extracted from digests are research leads and never populate the calendar automatically.
+
 [Open California Laws to Know](https://guide.california-laws-to-know.workers.dev/) or [try a direct link to AB 435](https://guide.california-laws-to-know.workers.dev/#law/2025-AB435).
 
 Choose [Help](https://guide.california-laws-to-know.workers.dev/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://guide.california-laws-to-know.workers.dev/help.pdf) covers the same steps, including how to read dates and check sources.

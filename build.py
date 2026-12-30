@@ -1,5 +1,6 @@
 """Make a self-contained static directory using only Python's standard library."""
 import argparse
+from datetime import date
 from base64 import b64encode
 from hashlib import sha256
 from html import escape
@@ -67,6 +68,16 @@ def recovery_files(data):
 
 help_pdf = (root / 'help.pdf').read_bytes()
 directory = json.loads(read('data.json'))
+calendar = json.loads(read('upcoming.json'))
+date.fromisoformat(calendar['checked'])
+events = {}
+ids = {r['id'] for r in directory['records']}
+for event in calendar['events']:
+    key = (event['id'], date.fromisoformat(event['date']))
+    if (key in events or key[0] not in ids or event['type'] not in {'Starts', 'Due by'}
+            or not event['text'].strip() or not event['section'].strip()):
+        raise SystemExit(f'Check the calendar entry for {key}.')
+    events[key] = event
 audience_icons = json.loads(read('audience-icons.json'))
 icons = json.loads(read('law-icons.json'))
 sprite = read('lucide.svg')
@@ -88,6 +99,7 @@ for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.j
         value = value.replace('<', '\\u003c')
     html = html.replace('/*' + key + '*/', value)
 
+html = html.replace('/*CALENDAR*/', read('upcoming.json').replace('<', '\\u003c'))
 html = html.replace('/*PRINTABLE_HELP*/', b64encode(help_pdf).decode('ascii'))
 destination = root
 if options.vercel:

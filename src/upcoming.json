@@ -1,0 +1,28 @@
+{
+  "checked": "2026-12-30",
+  "events": [
+    {"date":"2027-01-15","id":"2026-AB181","type":"Starts","text":"The State Board of Education grows from 11 to 13 members.","section":"Education Code § 33000(b)"},
+    {"date":"2027-01-31","id":"2026-AB2041","type":"Due by","text":"911 agencies that weren’t giving callers medical instructions by January 1 must report their progress to local EMS officials.","section":"Health and Safety Code § 1797.161(d)"},
+    {"date":"2027-02-01","id":"2026-SB1324","type":"Due by","text":"A rail working group must send lawmakers its recommendations for passenger and freight trains between San Luis Obispo and San Diego.","section":"Government Code § 14072.6(c)"},
+    {"date":"2027-02-01","id":"2026-AB2425","type":"Due by","text":"State financial regulators must send lawmakers the first budget report on oversight of digital financial assets.","section":"Financial Code § 110005(b)"},
+    {"date":"2027-03-01","id":"2026-AB2425","type":"Due by","text":"State financial regulators must tell lawmakers how spending and revenue compared with forecasts for other covered programs.","section":"Financial Code § 110005(a)"},
+    {"date":"2027-04-01","id":"2026-SB1296","type":"Starts","text":"Landlords must share written pet rules with rental applications and make them available in covered listings.","section":"Civil Code § 1942.7.5(b), (m)"},
+    {"date":"2027-04-01","id":"2026-AB2143","type":"Starts","text":"Online marketplaces must stop facilitating sales or shipments of listed noxious weeds to California addresses.","section":"Food and Agricultural Code §§ 6352–6353"},
+    {"date":"2027-04-01","id":"2026-AB1636","type":"Due by","text":"Cerritos Community College District must develop a model for sharing student information for its admissions pilot.","section":"Education Code § 76005(b)"},
+    {"date":"2027-04-01","id":"2026-AB2505","type":"Due by","text":"Electric utilities must file proposed rules for connecting hydrogen refueling stations to the grid.","section":"Public Utilities Code § 740.26(a)"},
+    {"date":"2027-05-01","id":"2026-AB69","type":"Starts","text":"Insurers must report quarterly on policies they issue to FAIR Plan customers through clearinghouse programs.","section":"Insurance Code § 10095(l)"},
+    {"date":"2027-06-01","id":"2026-AB1775","type":"Starts","text":"California’s speech and hearing licensing board must speed up initial applications for eligible veterans discharged solely under Executive Order 14183.","section":"Business and Professions Code § 115.4(e)"},
+    {"date":"2027-06-01","id":"2026-AB1599","type":"Due by","text":"Caltrans must create a statewide registry of public transit stops.","section":"Government Code § 14113(a)"},
+    {"date":"2027-06-30","id":"2026-AB181","type":"Due by","text":"The Education Commissioner must report how the state gathered input on changes to school governance.","section":"Section 1, subdivision (c)(4)"},
+    {"date":"2027-07-01","id":"2026-AB1793","type":"Starts","text":"Merchants must round cash payments to the nearest five cents. The tax calculation stays the same.","section":"Civil Code §§ 1789.62–1789.66"},
+    {"date":"2027-07-01","id":"2026-SB947","type":"Starts","text":"Workers can ask what data an automated system used when an employer relied mainly on it to discipline or fire them.","section":"Labor Code §§ 1520–1526.7"},
+    {"date":"2027-07-01","id":"2026-AB1820","type":"Starts","text":"Limits on EV charger permit fees start in cities and counties with at least 200,000 residents.","section":"Government Code § 66015.5(d)"},
+    {"date":"2027-07-01","id":"2026-AB1159","type":"Starts","text":"Student privacy rules cover more websites and apps used for school.","section":"Business and Professions Code §§ 22584–22587.2"},
+    {"date":"2027-07-01","id":"2026-AB2503","type":"Due by","text":"The California Interscholastic Federation must review heat safety rules for school athletes and update them if needed.","section":"Education Code § 35179.8"},
+    {"date":"2027-08-01","id":"2026-AB2212","type":"Starts","text":"California’s higher education equity law adds definitions for sextortion and technology-based sexual harassment.","section":"Education Code § 66262.5"},
+    {"date":"2027-09-01","id":"2026-AB1713","type":"Starts","text":"Public colleges that ask for proof of a disability must accept qualifying school or regional center plans.","section":"Education Code § 67312.3(b)–(d)"},
+    {"date":"2027-10-01","id":"2026-AB2624","type":"Starts","text":"Eligible immigration support workers and volunteers facing threats can apply to keep their home addresses private.","section":"Government Code §§ 6218.10–6218.21"},
+    {"date":"2027-12-31","id":"2026-SB1048","type":"Due by","text":"The Education Commissioner must recommend criteria for awarding the State Seal of Climate Literacy.","section":"Education Code § 51481"},
+    {"date":"2028-01-01","id":"2026-AB1820","type":"Starts","text":"The EV charger permit fee limits extend to cities and counties with fewer than 200,000 residents.","section":"Government Code § 66015.5(d)"}
+  ]
+}

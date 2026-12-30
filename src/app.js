@@ -110,6 +110,57 @@ function coverageDetail(r){
 const hosted=location.protocol==='https:'||location.protocol==='http:';
 if(hosted)$('textVersion').href='/laws.html';
 const lawHash=id=>'#law/'+id;
+// Only reviewed provisions belong here. A date mentioned in a digest may
+// refer to a proposal, a different law or a condition that has not been met.
+const calendar=JSON.parse($('dates').textContent);
+calendar.events.sort((a,b)=>a.date.localeCompare(b.date));
+const californiaDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
+const dateLabel=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const dateText=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));
+const eventTime=item=>'<time datetime="'+item.date+'">'+item.type+' '+dateText(item.date)+'</time>';
+const previewCount=2;
+let showEveryDate=false,lastDay='';
+function renderCalendar(){
+ const today=lastDay=californiaDay.format(new Date());
+ // Add civil days in UTC to the California date, including today as day one.
+ const end=new Date(today+'T00:00:00Z');
+ end.setUTCDate(end.getUTCDate()+90);
+ const cutoff=end.toISOString().slice(0,10);
+ const ids=new Set(results.map(r=>r.id));
+ const upcoming=calendar.events.filter(e=>e.date>=today&&ids.has(e.id));
+ const items=$('dateRange').value==='all'?upcoming:upcoming.filter(e=>e.date<cutoff);
+ const shown=showEveryDate?items:items.slice(0,previewCount);
+ let note='Selected dates and deadlines · Checked '+dateText(calendar.checked);
+ if(!items.length){
+  note=upcoming.length?'No matching dates in the next 90 days. Choose “All upcoming dates” to see changes from '+dateText(upcoming[0].date)+'.':
+   results.length<records.length?'No upcoming dates listed for these results. Try a different filter.':'No later dates are listed yet. Browse the January 1 guide below.';
+ }
+ $('dateNote').textContent=note;
+ $('calendar').innerHTML=shown.map(e=>'<li><button type="button" data-event="'+e.id+'" aria-haspopup="dialog">'+
+  eventTime(e)+'<span class="eventText">'+esc(e.text)+'</span><span class="eventBill">'+esc(byId.get(e.id).bill)+'</span></button></li>').join('');
+ const more=$('moreDates');
+ more.hidden=items.length<=previewCount;
+ more.setAttribute('aria-expanded',String(showEveryDate));
+ more.textContent=showEveryDate?'Show fewer':'Show all '+items.length+' events';
+}
+function changeCalendar(){showEveryDate=false;renderCalendar()}
+$('dateRange').onchange=changeCalendar;
+$('moreDates').onclick=()=>{
+ showEveryDate=!showEveryDate;
+ renderCalendar();
+ if(showEveryDate)$('calendar').querySelectorAll('button')[previewCount]?.focus();
+ else $('upcoming').scrollIntoView({block:'nearest'});
+};
+function checkDay(){if(lastDay!==californiaDay.format(new Date()))changeCalendar()}
+window.addEventListener('pageshow',checkDay);
+document.addEventListener('visibilitychange',checkDay);
+setInterval(checkDay,60000);
+function calendarDetails(r){
+ const events=calendar.events.filter(e=>e.id===r.id);
+ const other=r.dates.filter(d=>!events.some(e=>e.date===new Date(d+' UTC').toISOString().slice(0,10)));
+ return events.map(e=>'<p><strong>'+eventTime(e)+'</strong><br>'+esc(e.text)+'<br><span class="small">'+esc(e.section)+'</span></p>').join('')+
+  (other.length?'<p>Other dates mentioned in the digest include '+esc(other.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'');
+}
 function openLaw(id,focusCoverage){
  if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
  view(byId.get(id),focusCoverage);
@@ -169,7 +220,7 @@ function view(r,focusCoverage=false){
  (hosted?'<button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'<button class="action" data-discuss="'+r.id+'">Ask Gemma</button></div>'+
  '<div class="small" id="copyStatus" role="status"></div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
- (r.dates.length?'<p>Other dates mentioned in the digest include '+esc(r.dates.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'')+
+ calendarDetails(r)+
  '<p><b>'+esc(r.author)+'</b>'+(r.chapter?' · Chapter '+r.chapter+', Statutes of '+r.year:'')+'</p>'+
  (r.title!==r.official?'<p>'+esc(r.official)+'</p>':'')+
  '<p>'+r.groups.split('').map(k=>audiences[k]).join(' · ')+'</p></div>'+
@@ -255,6 +306,7 @@ function render(){
  $('applied').innerHTML=active.map(([key,label])=>'<button data-remove="'+key+'"><span class="sr">Remove </span><span>'+esc(label)+'</span>'+ic('x')+'</button>').join('')+
   '<button class="action" data-reset>Reset all</button>'+(q?'<button class="action" data-ask-query>Ask Gemma</button>':'');
  results=search(q,{aud,topic,kind,saved:book?marks:null});
+ changeCalendar();
  if(order==='alpha')results.sort((a,b)=>a.title.localeCompare(b.title));
  if(order==='number')results.sort((a,b)=>a.bill.localeCompare(b.bill,'en',{numeric:true})||b.year-a.year);
  if(order==='chapter')results.sort((a,b)=>b.year-a.year||a.chapter-b.chapter);
@@ -271,7 +323,7 @@ function render(){
  }).catch(()=>{if(!ctrl.signal.aborted)hint('Gemma could not rank this search. The regular results are available below.')})
 }
 function change(next,scroll=false){state={...state,...next,page:1};render();if(scroll)move()}
-function reset(){ $('q').value='';change({q:'',aud:'',topic:'',kind:'',order:'',book:false}) }
+function reset(){ $('q').value='';$('dateRange').value='90';change({q:'',aud:'',topic:'',kind:'',order:'',book:false}) }
 function ask(q){q=q.trim();$('q').value=q;change({q,order:''});focusResults()}
 $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 $('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)change({q:''})};
@@ -321,7 +373,7 @@ document.addEventListener('click',e=>{
  if(d.copy)copyLaw(d.copy);
  if(d.discuss)openChat(byId.get(d.discuss));
  if('askQuery' in d)openChat(null,state.q);
- if(d.details||d.coverage)openLaw(d.details||d.coverage,!!d.coverage);
+ if(d.details||d.coverage||d.event)openLaw(d.details||d.coverage||d.event,!!d.coverage);
 });
 all('dialog').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&e.target.getBoundingClientRect){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}}));
 $('csv').onclick=()=>{

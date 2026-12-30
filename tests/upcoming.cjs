@@ -1,0 +1,64 @@
+// Run after python3 build.py. Freeze the browser clock across Pacific midnight.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {events}=require('../src/upcoming.json');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const page=await browser.newPage({timezoneId:'Asia/Tokyo',viewport:{width:1280,height:900}});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  const at=async timestamp=>{
+   await page.clock.setFixedTime(new Date(timestamp));
+   await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+  };
+  await page.clock.setFixedTime(new Date('2026-12-30T20:00:00Z'));
+  await page.goto(process.env.QA_URL||pathToFileURL(path.resolve('index.html')).href);
+  await page.waitForSelector('html[data-ready]');
+  const rows=page.locator('[data-event]'), dates=()=>rows.locator('time').evaluateAll(els=>els.map(e=>e.dateTime));
+  assert.equal(await rows.count(),2);
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/calendar.png'});
+  await page.click('#moreDates');
+  const early=events.filter(e=>e.date>='2026-12-30'&&e.date<'2027-03-30');
+  assert.deepEqual(await dates(),early.map(e=>e.date).sort());
+  assert.match(await rows.first().innerText(),/Starts/);
+  assert.match(await rows.nth(1).innerText(),/Due by/);
+  await page.selectOption('#dateRange','all');await page.click('#moreDates');
+  assert.deepEqual(await dates(),events.map(e=>e.date).sort());
+  await page.locator('[data-aud="r"]').click();
+  assert.match(await page.locator('#calendar').innerText(),/pet rules/);
+  await page.selectOption('#dateRange','90');
+  assert.equal(await rows.count(),0);
+  assert.match(await page.locator('#dateNote').innerText(),/All upcoming dates/);
+  // Jan 1 + 90 days = Apr 1. Jan 2 includes Apr 1 even with the DST change.
+  await at('2027-01-02T07:59:59Z');assert.equal(await rows.count(),0);
+  await at('2027-01-02T08:00:00Z');
+  assert.deepEqual(await dates(),['2027-04-01']);
+  await rows.first().press('Enter');
+  assert.match(await page.locator('#detail').innerText(),/1942\.7\.5/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!location.hash.startsWith('#law/'));
+  await at('2027-04-02T06:59:59Z');assert.equal(await rows.count(),1);
+  await at('2027-04-02T07:00:00Z');assert.equal(await rows.count(),0);
+  await at('2026-12-30T20:00:00Z');
+  await page.click('#brand');
+  await page.setViewportSize({width:390,height:900});
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/calendar-phone.png'});
+  await page.selectOption('#dateRange','all');await page.click('#moreDates');
+  for(const width of [320,390,740,768,1024]){
+   await page.setViewportSize({width,height:800});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+    [...document.querySelectorAll('#calendar button')].every(b=>b.scrollWidth<=b.clientWidth)),width);
+  }
+  await page.fill('#q','SB 1296');await page.press('#q','Enter');
+  assert.deepEqual(await dates(),['2027-04-01']);
+  await page.click('#brand');
+  await at('2046-01-01T12:00:00Z');
+  assert.equal(await rows.count(),0);
+  assert.match(await page.locator('#dateNote').innerText(),/No later dates/);
+  assert.deepEqual(errors,[]);
+  console.log('Calendar OK:',events.length,'reviewed events, range, Pacific midnight, DST, search, filters, mobile and empty states.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

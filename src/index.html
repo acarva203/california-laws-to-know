@@ -43,6 +43,18 @@
   <div class="line"><h2 id="who">Who’s affected?</h2><button id="moreAud" aria-controls="groups" class="action"></button></div>
   <div id="groups" role="group" aria-labelledby="who"></div>
 </section>
+<section class="wrap upcoming" id="upcoming" aria-labelledby="upcomingTitle">
+  <div class="line">
+    <h2 id="upcomingTitle">Upcoming changes</h2>
+    <select id="dateRange" aria-label="Upcoming date range">
+      <option value="90">Next 90 days</option>
+      <option value="all">All upcoming dates</option>
+    </select>
+  </div>
+  <p id="dateNote" class="small" role="status"></p>
+  <ol id="calendar"></ol>
+  <button id="moreDates" aria-controls="calendar" class="action" hidden></button>
+</section>
 <section class="wrap directory" id="browse" aria-label="Directory" tabindex="-1">
 <div class="tools"><div class="resultTitle"><h2 id="rName">All changes</h2><span class="count" id="total"></span></div>
 <div class="controls"><div class="select"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option></select></div>
@@ -140,6 +152,7 @@
 <script id="audienceIcons" type="application/json">/*AUDIENCE_ICONS*/</script>
 <script id="lawIcons" type="application/json">/*LAW_ICONS*/</script>
 <script id="data" type="application/json">/*DATA*/</script>
+<script id="dates" type="application/json">/*CALENDAR*/</script>
 <script id="reporting" type="application/json">/*COVERAGE*/</script>
 <script>/*SEARCH*/</script><script>/*GEMMA*/</script><script>/*REPORTING*/</script><script>/*ASSISTANT*/</script><script>/*APP*/</script>
 </body></html>
