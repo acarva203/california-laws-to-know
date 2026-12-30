@@ -20,7 +20,15 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
 - The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
 
-This guide provides general information. A statute can take legal effect before a requirement starts. Consolidated code, exceptions, other bills and court orders may change what applies. Use the official links to check a specific situation.
+## [About this guide](https://california-laws-to-know.vercel.app/#about-this-guide)
+
+California Laws to Know is an independent project by [Aishwari Sirur](https://github.com/acarva203), built and tested with help from [OpenAI Codex](https://openai.com/codex/). The site has no affiliation with the State of California. Vercel hosts the site, and GitHub hosts the code and editorial records.
+
+The guide provides general information only. Using it does not give you legal advice or create an attorney–client relationship. A law can take effect before a requirement starts. Some provisions, exceptions and later changes may be missing. Check the official text. For individual advice, [find a lawyer through the State Bar of California](https://www.calbar.ca.gov/public/find-legal-professionals/find-lawyer-referral-service).
+
+The site credits public records and reporting in each entry. Links to CalMatters, other publishers, trackers and technology providers do not imply endorsement. Publishers retain rights to their work. California Legislative Information describes the [public records covered by its public-domain notice](https://leginfo.legislature.ca.gov/faces/home.xhtml).
+
+Google’s [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM/blob/main/LICENSE) and the linked [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) and [E4B](https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm) downloads use the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The guide loads them separately on request. Those licenses apply to those components. Live answers receive no editorial review and can be incorrect.
 
 ## Sources and coverage
 

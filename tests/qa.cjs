@@ -22,6 +22,24 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
+ const credits=page.locator('#credits');
+ for(const width of [1280,320,390]){
+  await page.setViewportSize({width,height:820});
+  await page.locator('header [aria-controls=credits]').click();
+  await credits.waitFor({state:'visible'});
+  assert(credits&&await credits.evaluate(d=>d.scrollWidth<=d.clientWidth));
+  assert.match(await credits.innerText(),/does not give legal advice/);
+  assert.match(await credits.innerText(),/Aishwari Sirur/);
+  assert.match(await credits.innerText(),/OpenAI Codex/);
+  assert.match(await credits.innerText(),/GPT-6/);
+  assert(await credits.locator('a').evaluateAll(as=>as.every(a=>a.protocol==='https:'&&a.relList.contains('noreferrer'))));
+  if(width!==320)await shot('credits'+width);
+  await page.locator('#creditSources').click();await page.waitForSelector('#about[open]');
+  await page.keyboard.press('Escape');await page.waitForSelector('#about',{state:'hidden'});
+  assert(await credits.isVisible());
+  await closeDialog();await page.waitForFunction(()=>location.hash!=='#about-this-guide');
+ }
+ await page.reload();
  assert(await page.getByLabel('Question, topic or bill number',{exact:true}).isVisible());
  assert(await page.locator('label[for=q]').isVisible());
  await page.keyboard.press('Tab');await page.keyboard.press('Enter');
@@ -78,6 +96,11 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  }else assert.equal(await page.locator('[data-copy]').count(),0);
  assert((await txt('#detail')).includes(revised.summary));
  assert.match(await txt('#detail'),/reviewed by GPT/);
+ assert.match(await txt('#detail'),/does not provide legal advice/);
+ await page.click('[data-credits]');await page.waitForSelector('#credits[open]');
+ await page.keyboard.press('Escape');await credits.waitFor({state:'hidden'});
+ assert(await page.locator('#detail').isVisible());
+ if(process.env.QA_URL)assert.equal(new URL(page.url()).hash,'#law/2026-AB1628');
  assert.equal(await page.getAttribute('#detail a.primary','href'),revised.url);
  await page.click('#detail details summary');
  assert.equal(await page.locator('#detail .evidence').textContent(),revised.evidence);

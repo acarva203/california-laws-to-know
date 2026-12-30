@@ -64,6 +64,13 @@ const runtime=String.raw`
    await page.waitForFunction(()=>document.querySelector('#chatStatus').textContent==='');
   };
   await by('settings').click();await fit();await shot('setup');
+  assert.match(await by('chatPrivacy').innerText(),/legal advice/);
+  await by('question').fill('Can I keep my place?');
+  await by('chatCredits').click();
+  assert(await by('chatHow').evaluate(h=>document.activeElement===h&&h.getBoundingClientRect().top>=h.closest('dialog').querySelector('.dialogHead').getBoundingClientRect().bottom));
+  await page.keyboard.press('Escape');await by('credits').waitFor({state:'hidden'});
+  assert.equal(await by('question').inputValue(),'Can I keep my place?');
+  await by('question').fill('');
   assert(!requests.some(u=>u.includes('jsdelivr')||u.includes('huggingface')));
   await page.evaluate(()=>window.pauseLoad=true);
   await by('enable').click();await page.waitForFunction(()=>document.querySelector('#loading').value===40);
