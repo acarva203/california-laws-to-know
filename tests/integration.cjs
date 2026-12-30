@@ -2,9 +2,10 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs');
 const serving=['/training/benchmark.html','/training/eval.jsonl','/src/data.json','/src/gemma.js','/index.html'];
 const server=http.createServer((req,res)=>{
- if(!serving.includes(req.url)){res.writeHead(404).end();return}
- res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':req.url.endsWith('.html')?'text/html':'text/plain');
- res.end(fs.readFileSync('.'+req.url));
+ const pathname=req.url.split('?')[0];
+ if(!serving.includes(pathname)){res.writeHead(404).end();return}
+ res.setHeader('content-type',pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.html')?'text/html':'text/plain');
+ res.end(fs.readFileSync('.'+pathname));
 });
 server.listen(0,'127.0.0.1',async()=>{
  let browser;
@@ -24,6 +25,27 @@ server.listen(0,'127.0.0.1',async()=>{
  await tab.route('https://huggingface.co/**',rt=>{errs.push('Unexpected model fetch');return rt.abort()});
  await tab.goto(domain+'/index.html');await tab.evaluate(()=>document.fonts.ready);
  await tab.screenshot({path:'integration.png'});
+ await tab.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:domain});
+ await tab.fill('#q','Is my cat allowed in my rental?');await tab.press('#q','Enter');
+ await tab.locator('[data-details]').first().click();
+ const match=domain+'/index.html#law/2026-SB1296';
+ assert.equal(tab.url(),match);
+ await tab.click('[data-copy]');await tab.waitForSelector('#copyStatus:not(:empty)');
+ assert.equal(await tab.evaluate(()=>navigator.clipboard.readText()),match);
+ await tab.goBack();await tab.waitForSelector('#detail',{state:'hidden'});
+ assert.equal(await tab.inputValue('#q'),'Is my cat allowed in my rental?');
+ await tab.goForward();await tab.waitForSelector('#detail[open]');
+ await tab.keyboard.press('Escape');await tab.waitForURL(domain+'/index.html');
+ await tab.goto(domain+'/index.html?ref=test#law/2025-AB435');await tab.waitForSelector('#detail[open]');
+ assert.match(await tab.locator('#detailTitle').innerText(),/booster seat/i);
+ await tab.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined})});
+ await tab.click('[data-copy]');
+ assert.equal(await tab.inputValue('#copyStatus input'),domain+'/index.html#law/2025-AB435');
+ await tab.keyboard.press('Escape');await tab.waitForURL(domain+'/index.html?ref=test');
+ await tab.goto(domain+'/index.html#law/missing');
+ assert.match(await tab.locator('#modelNote').innerText(),/unavailable/);
+ await tab.goto(domain+'/index.html');
+ console.log('Share links, Back and Forward, direct entry, clipboard fallback and missing records OK');
  await tab.click('#settings');await tab.click('#enable');await tab.waitForFunction(()=>document.querySelector('#mStatus').textContent.includes('is active on this device'));
  await tab.keyboard.press('Escape');
  const q='What changes for renters?';

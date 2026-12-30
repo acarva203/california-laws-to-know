@@ -67,6 +67,10 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  const revised=require('../src/data.json').records.find(r=>r.id==='2026-AB1628');
  assert(revised.gemma&&revised.summary.includes('30 days'));
  await page.click('[data-details="2026-AB1628"]');
+ if(process.env.QA_URL){
+  assert.equal(new URL(page.url()).hash,'#law/2026-AB1628');
+  assert(await page.locator('[data-copy]').isVisible());
+ }else assert.equal(await page.locator('[data-copy]').count(),0);
  assert((await txt('#detail')).includes(revised.summary));
  assert.match(await txt('#detail'),/reviewed by GPT/);
  assert.equal(await page.getAttribute('#detail a.primary','href'),revised.url);
@@ -144,6 +148,21 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  await page.click('#brand');await page.click('[data-aud=p]');assert.equal(await txt('#total'),'18');assert.equal(await txt('.bill'),'AB 2604');
  await page.click('button[data-reset]');await page.fill('#q','AB 2074 2026');await page.press('#q','Enter');await page.click('[data-details]');assert.match(await txt('#detail'),/AB 2074/);await page.keyboard.press('Escape');
  await page.fill('#q','<img onerror=alert(1)>');await page.press('#q','Enter');assert.equal(await page.locator('#applied img').count(),0);
+ if(process.env.QA_URL){
+  const root=new URL('/',process.env.QA_URL);
+  const direct=await page.goto(new URL('#law/2025-AB435',root).href);
+  if(direct)assert.equal(direct.status(),200);
+  await page.waitForSelector('#detail[open]');
+  assert.match(await txt('#detailTitle'),/booster seat/i);
+  const bad=await page.goto(new URL('missing-page',root).href);
+  assert.equal(bad.status(),404);
+  await page.click('a.search');await page.waitForSelector('#q');
+  assert(await page.locator('#q').evaluate(el=>document.activeElement===el));
+  for(const name of ['src/data.json','training/benchmark.html','summaries/reviewed.jsonl','audit-2026.csv','build.py']){
+   const res=await page.request.get(new URL(name,root).href);assert.equal(res.status(),404,name);
+  }
+  console.log('Hosted direct entry, 404 recovery and private build paths OK');
+ }
  assert.equal(errs.length,0);console.log('QA OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

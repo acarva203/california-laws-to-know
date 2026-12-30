@@ -142,6 +142,9 @@ body:has(dialog[open]) { overflow: hidden }
 .prose h3 { font-size: 1rem; margin: 20px 0 4px }
 .prose p+p { margin-top: 12px }
 .detailActions, .modelActions { margin-top: 20px; gap: 14px; flex-wrap: wrap }
+.detailActions .action { font-size: .875rem }
+#copyStatus:not(:empty) { margin-top: 10px }
+#copyStatus input { display: block; width: 100%; border: 1px solid; padding: 7px; font-size: 1rem }
 .light { color: #000; background: #fff }
 .small, .facts, .modelStatus { font-size: .875rem }
 .facts { border-block: 1px solid #ccc; margin: 22px 0 16px; padding-block: 16px }
@@ -219,6 +222,7 @@ progress { width: 100%; display: block }
   .record .meta { gap: 2px 5px }
   .meta span+span::before { margin-right: 5px }
   .detailActions .primary, .detailActions .light { padding-inline: 9px }
+  .detailActions .action { font-size: .81rem }
 }
 </style>
 </head><body>
@@ -13417,6 +13421,41 @@ function coverageDetail(r){
  (stories.some(s=>s.earlier)?'<p class="small">Earlier coverage may describe a draft. Check the official text for what passed.</p>':'')+
  '<div class="resources small">'+related.join('')+'</div></section>';
 }
+// A URL can identify a public record. Search text, filters and bookmarks stay local.
+const hosted=location.protocol==='https:'||location.protocol==='http:';
+const lawHash=id=>'#law/'+id;
+function openLaw(id,focusCoverage){
+ if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
+ view(byId.get(id),focusCoverage);
+}
+function readLawLink(){
+ if(!hosted)return;
+ if(location.hash.startsWith('#law/')){
+  const r=byId.get(location.hash.slice(5));
+  if(r){view(r);return}
+  hint('That law link is unavailable. Try a bill number or a topic in the search box.');
+  focusResults();
+ }
+ if($('detail').open)$('detail').close();
+}
+$('detail').addEventListener('close',()=>{
+ if(!hosted||$('detail').open||!location.hash.startsWith('#law/'))return;
+ if(history.state?.fromDirectory)history.back();
+ else history.replaceState(null,'',location.pathname+location.search);
+});
+window.addEventListener('hashchange',readLawLink);
+async function copyLaw(id){
+ const url=location.origin+location.pathname+lawHash(id);
+ const status=$('copyStatus');
+ try{
+  await navigator.clipboard.writeText(url);
+  status.textContent='Link copied';
+ }catch{
+  status.innerHTML='<label>Copy this link<input readonly type="text"></label>';
+  const field=status.querySelector('input');
+  field.value=url;field.focus();field.select();
+ }
+}
 function view(r,focusCoverage=false){
  const detail=$('detail');const law=r.kind==='law';const money=r.kind==='rate';
  let evidence=law?'Legislative Counsel’s digest':money?'State wage announcement':r.codes.length?'January provisions in the state code':'Legislative Counsel’s digest';
@@ -13434,7 +13473,9 @@ function view(r,focusCoverage=false){
  '<h2 id="detailTitle">'+esc(r.title)+'</h2>'+
  '<p>'+esc(r.summary)+'</p>'+(extra?'<p>'+extra+'</p>':'')+
  (r.gemma?'<p class="small">Gemma draft reviewed by GPT against the Legislative Counsel’s digest.</p>':'')+
- '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button></div>'+
+ '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button>'+
+ (hosted?'<button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'</div>'+
+ '<div class="small" id="copyStatus" role="status"></div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
  (r.dates.length?'<p>Other dates mentioned in the digest include '+esc(r.dates.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'')+
  '<p><b>'+esc(r.author)+'</b>'+(r.chapter?' · Chapter '+r.chapter+', Statutes of '+r.year:'')+'</p>'+
@@ -13563,8 +13604,8 @@ document.addEventListener('click',e=>{
  if('aud' in d){change({aud:state.aud===d.aud?'':d.aud});if($('groups').classList.contains('all')&&innerWidth<=740)move()}
  if(d.page){state.page=+d.page;paint();focusResults()}
  if(d.save)save(d.save);
- if(d.details)view(byId.get(d.details));
- if(d.coverage)view(byId.get(d.coverage),true);
+ if(d.copy)copyLaw(d.copy);
+ if(d.details||d.coverage)openLaw(d.details||d.coverage,!!d.coverage);
 });
 all('dialog').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&e.target.getBoundingClientRect){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}}));
 $('csv').onclick=()=>{
@@ -13611,6 +13652,6 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();
+fit();window.addEventListener('resize',fit);render();readLawLink();
 </script>
 </body></html>

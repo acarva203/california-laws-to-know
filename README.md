@@ -13,6 +13,7 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 - Select **Filters** to jump back to the audience groups. Remove a filter beside the results or choose **Reset all**. If your question matches only entries outside the current filters, **Search all changes** keeps your question and widens the search.
 - Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
+- On the hosted site, **Copy link** shares a single entry. Each link identifies the law by year and record ID, even when bill numbers repeat. Questions, filters and bookmarks stay out of the link. Use the browser Back button to return to the list.
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
 - The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
 

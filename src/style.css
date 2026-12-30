@@ -135,6 +135,9 @@ body:has(dialog[open]) { overflow: hidden }
 .prose h3 { font-size: 1rem; margin: 20px 0 4px }
 .prose p+p { margin-top: 12px }
 .detailActions, .modelActions { margin-top: 20px; gap: 14px; flex-wrap: wrap }
+.detailActions .action { font-size: .875rem }
+#copyStatus:not(:empty) { margin-top: 10px }
+#copyStatus input { display: block; width: 100%; border: 1px solid; padding: 7px; font-size: 1rem }
 .light { color: #000; background: #fff }
 .small, .facts, .modelStatus { font-size: .875rem }
 .facts { border-block: 1px solid #ccc; margin: 22px 0 16px; padding-block: 16px }
@@ -212,4 +215,5 @@ progress { width: 100%; display: block }
   .record .meta { gap: 2px 5px }
   .meta span+span::before { margin-right: 5px }
   .detailActions .primary, .detailActions .light { padding-inline: 9px }
+  .detailActions .action { font-size: .81rem }
 }
