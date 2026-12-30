@@ -23,6 +23,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   const row=document.createElement('div');
   return records.filter(r=>{
    row.innerHTML=card(r);
+   if(!r.plain||row.querySelector('.digestTag')||row.querySelector('p').textContent!==r.summary)return false;
    const sources=[...row.querySelectorAll('.coverageLine a')];
    if(!sources.length||sources.some(a=>a.protocol!=='https:'||a.target!=='_blank'||!a.relList.contains('noreferrer')))return false;
    const shown=row.querySelectorAll('.coverageLine .story').length;
@@ -30,6 +31,16 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   }).length;
  });
  assert.equal(verified,1013);
+ await page.fill('#q','AB 1628 2026');await page.press('#q','Enter');
+ const revised=require('../src/data.json').records.find(r=>r.id==='2026-AB1628');
+ assert(revised.gemma&&revised.summary.includes('30 days'));
+ await page.click('[data-details="2026-AB1628"]');
+ assert((await txt('#detail')).includes(revised.summary));
+ assert.match(await txt('#detail'),/reviewed by GPT/);
+ assert.equal(await page.getAttribute('#detail a.primary','href'),revised.url);
+ await page.click('#detail details summary');
+ assert.equal(await page.locator('#detail .evidence').textContent(),revised.evidence);
+ await page.keyboard.press('Escape');await page.click('#brand');
  // Intercept the test click in the DOM to keep the browser offline.
  for(const w of [1280,375,320]){
   await page.setViewportSize({width:w,height:830});

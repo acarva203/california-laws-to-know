@@ -84,7 +84,6 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 .record h3 button::after { content: ""; position: absolute; inset: 0 }
 .record h3 button:hover { text-decoration: underline; text-decoration-thickness: 1px }
 .record p { margin-top: 5px; font-size: .955rem; line-height: 1.48; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere }
-.digestTag { font-style: italic }
 .coverageLine, .resources { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px }
 .coverageLine { grid-column: 2; position: relative; z-index: 1; width: fit-content; max-width: 100%; font-size: .825rem; margin: 6px 0 -4px; line-height: 1.45 }
 .coverageLine span { color: #555 }

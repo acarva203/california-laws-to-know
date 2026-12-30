@@ -94,6 +94,7 @@ function view(r,focusCoverage=false){
  const when=law?'Effective January 1, 2027':money?'New rate on January 1, 2027':'January 1, 2027 provision';
  const detailText=law?((r.direct?'The state code records this effective date.':'The chapter record and the regular state schedule give this date.')+' Individual requirements may start later.'):money?'Check local and industry rates for your workplace.':'The law took effect on '+r.effective+'. A specific rule or transition is tied to January 1, 2027. Check the text for conditions.';
  const extra={
+ '2026-AB2067':'The digest lists an earlier date. Section 1 of the enacted law sets July 1, 2032, as the end date for these bidding rules.',
  '2025-AB435':'Check all five points. The child sits all the way back, knees bend at the edge, the shoulder belt crosses the chest and shoulder away from the neck, the lap belt sits low against the thighs, and the child can stay that way for the whole trip.',
  '2026-SB122':'See the '+tabLink('https://cdtfa.ca.gov/industry/retailers-and-purchasers-of-digital-products/','state guide to digital products')+' for examples and exemptions.',
  '2026-AB2646':'The '+tabLink('https://www.dir.ca.gov/DIRNews/2026/2026-106.html','state wage announcement')+' explains which agricultural jobs qualify.',
@@ -101,7 +102,8 @@ function view(r,focusCoverage=false){
  }[r.id];
  detail.innerHTML='<div class="dialogHead">'+meta(r)+'<button data-close class="close" aria-label="Close">'+ic('x')+'</button></div><div class="inside prose">'+
  '<h2 id="detailTitle">'+esc(r.title)+'</h2>'+
- (r.plain?'<p>'+esc(r.summary)+'</p>':'<p class="small">From the Legislative Counsel’s digest</p><p>'+esc(r.summary)+'</p>')+(extra?'<p>'+extra+'</p>':'')+
+ '<p>'+esc(r.summary)+'</p>'+(extra?'<p>'+extra+'</p>':'')+
+ (r.gemma?'<p class="small">Gemma draft reviewed by GPT against the Legislative Counsel’s digest.</p>':'')+
  '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button></div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
  (r.dates.length?'<p>Other dates mentioned in the digest include '+esc(r.dates.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'')+
@@ -119,7 +121,7 @@ function view(r,focusCoverage=false){
   detail.scrollTop+=heading.getBoundingClientRect().top-detail.querySelector('.dialogHead').getBoundingClientRect().bottom-20;
  }
 }
-function card(r){return '<article class="record">'+meta(r)+'<h3><button data-details="'+r.id+'">'+esc(r.title)+'</button></h3><p>'+(r.plain?'':'<span class="digestTag">Digest · </span>')+esc(r.summary)+'</p>'+coverageLine(r)+'<button class="mark" data-save="'+r.id+'">'+ic('bookmark')+'</button></article>'}
+function card(r){return '<article class="record">'+meta(r)+'<h3><button data-details="'+r.id+'">'+esc(r.title)+'</button></h3><p>'+esc(r.summary)+'</p>'+coverageLine(r)+'<button class="mark" data-save="'+r.id+'">'+ic('bookmark')+'</button></article>'}
 function move(){if($('browse').getBoundingClientRect().top<0||$('browse').getBoundingClientRect().top>innerHeight*.45)$('browse').scrollIntoView({block:'start'})}
 function pageLink(p,txt,desc){return '<button class="page" data-page="'+p+'" aria-label="'+(desc||'Page '+p)+'"'+(state.page===p?' aria-current="page"':'')+'>'+txt+'</button>'}
 function paint(){
@@ -202,7 +204,7 @@ document.addEventListener('click',e=>{
 all('dialog').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&e.target.getBoundingClientRect){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}}));
 $('csv').onclick=()=>{
  const cell=v=>{let s=String(v);if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const lines=[['Record','Type','Effective date of law or rate','January 2027 entry','Summary or excerpt','Topic','Audiences','Chapter','Source year','Author or source','Official subject','Official link','Independent coverage','Bill trackers and indexes'],...results.map(r=>[r.bill,label(r),r.effective,r.title,r.summary,topics[r.topic],r.groups.split('').map(k=>audiences[k]).join(', '),r.chapter||'',r.year,r.author,r.official,r.url,
+ const lines=[['Record','Type','Effective date of law or rate','January 2027 entry','Plain-language summary','Topic','Audiences','Chapter','Source year','Author or source','Official subject','Official link','Independent coverage','Bill trackers and indexes'],...results.map(r=>[r.bill,label(r),r.effective,r.title,r.summary,topics[r.topic],r.groups.split('').map(k=>audiences[k]).join(', '),r.chapter||'',r.year,r.author,r.official,r.url,
   coverage(r).stories.map(s=>s.info+' — '+s.title+' '+s.link).join(' | '),
   coverage(r).resources.map(s=>s.label+' '+s.url).join(' | ')])];
  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));

@@ -24,9 +24,28 @@ This guide provides general information. A statute can take legal effect before 
 3. The 97 additional records group selected January transitions or conditions by earlier measure. The search used explicit dates in current code text and history, followed by cross-checks against bill records. This includes an uncodified provision and a voter initiative. Some provisions expire or change in part. Earlier enactments with formulas, indirect dates or conditions may be absent. A measure that took effect earlier in 2026 can appear here even when set aside in step 2.
 4. The [Department of Industrial Relations announcement](https://www.dir.ca.gov/DIRNews/2026/2026-106.html) supplies the wage update. It is a rate change under existing law.
 
-The 1,013 entries include 200 editorial summaries. The other 813 use excerpts from the Legislative Counsel’s digest, which often refers to the bill in the conditional tense. Excerpts are shortened and can omit parts of a bill. Topic and audience assignments use keywords and editorial corrections. They can miss people or include indirect impacts. The directory excludes local ordinances, federal law and most administrative regulations. It does not track live enforcement.
+All 1,013 entries have plain-language summaries. We kept the 200 existing summaries. Gemma 4 E2B drafted the other 813, and GPT-6 compared each draft with the relevant passage of the Legislative Counsel’s digest, editing where needed. The full text and source excerpts remain available from each entry. A summary highlights a change and may leave out other provisions, dates or exceptions. AI review can miss errors and does not constitute legal advice.
+
+Topic and audience assignments use keywords and editorial corrections. They can miss people or include indirect impacts. The directory excludes local ordinances, federal law and most administrative regulations. It does not track live enforcement.
+
+### How the summaries were prepared
+
+Gemma 4 E2B IT ran locally in Chrome on Apple Metal using WebGPU. The standard model received the bill subject, background and a focused excerpt from the chaptered digest. In a separate review step, GPT-6 checked the main change, affected people, obligations, limits and timing against the source, retrieving more context as needed. This was a comparison with the digest, not a legal analysis of every section. The guide displays the saved results offline. The optional search model only ranks matches.
+
+`summaries/reviewed.jsonl` contains each final summary, decision and fingerprints for the original digest, prompt and draft. The data build checks the digest and rejects missing or duplicate reviews. If a source changes, check the summary again before updating the review. No unreviewed drafts are loaded by the site.
+
+To generate a separate batch of drafts, use Chrome with hardware WebGPU, Node.js with Playwright, and a local E2B GPU model matching the revision in `src/gemma.js`. The browser downloads the LiteRT runtime. Run these commands from the project root.
+
+```sh
+python3 summaries/inputs.py > prompts.json
+node summaries/generate.cjs prompts.json /path/to/model.litertlm drafts.jsonl
+```
+
+Repeating the second command resumes a complete-line checkpoint. It stops if a saved prompt has changed. The original run used the E2B GPU file with SHA-256 `3128b3d7ac7f261fce24d69fb25f1c6138be9abda54f54d6693c759564121396`. Generated text can vary. Check each new draft against its source separately before using it. The generation script never writes the review file.
 
 The Legislature downloads used here were `pubinfo_2025.zip` for session bills and digest text, `pubinfo_2027.zip` for current sections, and earlier sessions for chapter metadata. `data/source.json.gz` is a compact snapshot of relevant fields and excerpts. The update scripts rebuild from this snapshot. They do not pull a new session. Refresh official data, review dates and edit static labels before repurposing the project for another year.
+
+Some records needed the enacted wording to resolve ambiguities. For example, the digest for [AB 2067](https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB2067) repeats the old end date for school construction bidding rules. The summary follows Education Code section 17406(e) as amended in the enacted text. The record also carries a note in the detail view.
 
 ## News and guides
 
