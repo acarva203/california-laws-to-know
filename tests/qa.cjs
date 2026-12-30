@@ -103,13 +103,19 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  console.log('Subject icons rendered for',Object.keys(visibleIcons).length,'entries');
  await page.click('#brand');
  const credits=page.locator('#credits');
+ for(const section of ['footer','#credits']){
+  const author=page.locator(section+' a[rel~=author]');
+  assert.equal(await author.textContent(),'Aishwari Sirur');
+  assert.equal(await author.getAttribute('href'),'https://aishwari.vercel.app/');
+  assert(await author.evaluate(a=>a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer')));
+ }
  for(const width of [1280,320,390]){
   await page.setViewportSize({width,height:820});
   await page.locator('header [aria-controls=credits]').click();
   await credits.waitFor({state:'visible'});
   assert(credits&&await credits.evaluate(d=>d.scrollWidth<=d.clientWidth));
   assert.match(await credits.innerText(),/does not give legal advice/);
-  assert.match(await credits.innerText(),/Aishwari Sirur/);
+  assert(await credits.getByRole('link',{name:'Aishwari Sirur'}).isVisible());
   assert.match(await credits.innerText(),/OpenAI Codex/);
   assert.match(await credits.innerText(),/GPT-6/);
   assert(await credits.locator('a').evaluateAll(as=>as.every(a=>a.protocol==='https:'&&a.relList.contains('noreferrer'))));

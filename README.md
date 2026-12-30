@@ -24,7 +24,7 @@ Choose [Help](https://california-laws-to-know.vercel.app/#help) at the top or bo
 
 ## [About this guide](https://california-laws-to-know.vercel.app/#about-this-guide)
 
-California Laws to Know is an independent project by [Aishwari Sirur](https://github.com/acarva203), built and tested with help from [OpenAI Codex](https://openai.com/codex/). The site has no affiliation with the State of California. Vercel hosts the site, and GitHub hosts the code and editorial records.
+California Laws to Know is an independent project by [Aishwari Sirur](https://aishwari.vercel.app/), built and tested with help from [OpenAI Codex](https://openai.com/codex/). The site has no affiliation with the State of California. Vercel hosts the site, and GitHub hosts the code and editorial records.
 
 The guide provides general information only. Using it does not give you legal advice or create an attorney–client relationship. A law can take effect before a requirement starts. Some provisions, exceptions and later changes may be missing. Check the official text. For individual advice, [find a lawyer through the State Bar of California](https://www.calbar.ca.gov/public/find-legal-professionals/find-lawyer-referral-service).
 
