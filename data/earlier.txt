@@ -1,0 +1,87 @@
+AB187|N|bc|Reserve funds for mattress recycling|California’s mattress recycling organization must follow new rules for how much money it holds in reserve.
+AB1512|W|wb|Rest breaks for security officers|An exception to California’s usual break rules for certain security officers ends. Workers should check the current Labor Code and their agreement.
+SB208|N|g|Annual reporting for the Sierra Nevada|The conservancy must report to the Legislature and the state’s natural resources secretary about spending and its work.
+SB287|D|d|Restricted licenses for towing a trailer|The DMV may issue a restricted Class A license for certain noncommercial trailer towing if the driver and trailer qualify.
+AB2509|D|dv|Vehicle fees for qualifying veterans|Registration and vehicle license fee exemptions apply to a qualifying vehicle for certain veterans and former prisoners of war.
+AB351|C|cb|Rules for human composting|The state sets licensing and handling rules for turning human remains into soil, also known as natural organic reduction.|body dead die death composted compost burial cremation funeral
+AB2081|N|g|Water service extensions to tribal lands|The commission can no longer approve new applications under this provision. Existing authorizations can continue under the stated conditions.
+AB2496|D|d|Testing for vehicle exhaust noise|The law sets rules for exhaust testing and certificates of compliance, including for motorcycles. The process depends on the violation.
+AB1817|C|cb|A lower PFAS threshold for textiles|The total organic fluorine threshold for covered textiles drops from 100 to 50 parts per million. Other rules cover intentionally added PFAS.
+AB2746|D|d|Traffic court absences and license renewal|The DMV removes certain old failure-to-appear notices.
+SB281|M|ha|A Medi-Cal transition program ends services|The state must stop providing services under the Short-Term Community Transitions program. This change concerns that program only.
+AB2594|D|d|Address reminders for drivers|Driver’s license applications must remind people that changing a license address may also require updating the vehicle registration.
+AB1754|D|dv|Vehicle fee exemptions and recycling rules|One provision concerns vehicle license fees for some surviving spouses. Another sets a deadline for packaging producers to meet requirements, which can apply earlier.
+SB815|M|w|The fee for a first medical license|The statute sets the initial physician and surgeon license fee at $1,255. Check the section for reduced fees and exceptions.
+AB357|C|b|Reporting on animal testing|Certain manufacturers and testing facilities that use traditional animal tests must begin annual reporting. Exemptions apply.
+AB1059|C|cfb|Textile fiberglass in mattresses and furniture|California restricts textile fiberglass in new mattresses, upholstered furniture and certain children’s products, including some repair materials.
+SB779|M|bg|Data from primary care clinics|Licensed clinics and certain intermittent clinics must file information with the state health care data agency.
+SB887|C|bc|Contact details on funeral paperwork|The Cemetery and Funeral Bureau’s contact information must appear on specified funeral documents.
+AB1262|G|ga|Appointments to the professional fiduciaries committee|The governor has new appointment duties for licensed professionals and representatives of groups that advocate for older adults.
+AB721|E|fg|Public hearings on school budgets|School boards must hold a public hearing on proposed district budgets and follow rules on notice and public access.
+SB613|N|g|Organic waste waivers for small communities|The state may renew certain low-population waivers from organic waste requirements. Renewal is discretionary.
+AB2515|C|cb|Measuring PFAS in menstrual products|The legal definition of regulated PFAS expands to include concentrations at or above the limit set by the department. See the law for separate testing and sales dates.
+AB3278|D|dg|Reporting vehicle convictions to the DMV|Court clerks must prepare and forward records of certain convictions. Timing and exceptions depend on the violation.
+SB976|T|fsb|Age checks and limits on addictive feeds|The statute changes how covered online services determine age and sets restrictions on notifications to minors. Court orders may affect enforcement.
+AB1042|N|b|Pesticide information on seed labels|Covered seeds packaged from January 1 for planting in California must show pesticide quantities and applicable federal registration numbers.
+AB2198|M|hb|Access to health insurance information|Certain insurer information requirements start January 1 or when the relevant federal rules are implemented, whichever comes later.
+SB175|F|b|Timing of certain sales tax refund claims|The tax law ties a calculation for qualifying businesses to a five-year period that includes the reporting period beginning in 2027.
+AB3100|H|o|Keeping a shared mortgage after a divorce|Qualifying new conventional mortgages with multiple borrowers must allow one borrower to assume the other’s share in certain separations. Conditions apply.
+SB1511|M|bg|Clinic reporting and recordkeeping|Organizations that run primary care or intermittent clinics face updated data requirements for the 2027 reporting year.
+AB3138|D|d|Location technology in digital license plates|Alternative registration devices with location technology may be offered for any vehicle. Privacy protections and restrictions still apply.
+SB583|N|g|Leadership at the Salton Sea Conservancy|The board takes responsibility for setting qualifications and appointing its executive officer.
+SB597|H|og|Rainwater collection in building codes|The law links research on residential rainwater systems to a building code cycle starting in 2027 or later.
+AB2074|E|sfig|Reporting on English learner support|State reporting on the English Learner Roadmap must identify local education agencies involved in the implementation plan.
+SB1143|N|b|A higher recycling benchmark for packaging|The recycling threshold for a specified exception in the packaging law rises to 70%. The statute explains what proof a producer needs.
+SB1379|W|wag|Work after retirement in Solano County|Rules for returning to work without losing public retirement benefits change for specified appointments. Hours and eligibility limits apply.
+AB176|S|bf|Fire safety inspections for care facilities|Rules on inspections for care facilities apply by January 1. They can take effect sooner if the required regulations are issued earlier.
+Prop35|M|hg|Medi-Cal funding under Proposition 35|Voters set new funding and spending rules for 2027 and later years. Some tax provisions depend on federal approval.
+SB53|T|bg|Reports on AI safety incidents|The attorney general must produce annual information about reported incidents in aggregate, without identifying individual reporters.
+AB1523|J|g|When courts can order mediation|A court can order qualifying civil cases into mediation only if the amount at stake is $75,000 or less and other requirements are met.
+AB116|M|b|Licensing for pharmacy benefit managers|The licensing requirement applies January 1 or when the state has set up its licensing process, whichever comes later.
+SB711|F|w|Tax treatment of first responder retirement payments|California applies a federal tax rule to certain disability-related retirement payments for first responders for tax years starting in 2027.
+AB561|J|fa|Serving restraining order papers|After a diligent attempt to deliver papers in person, a court may allow other ways of serving certain protective orders. A judge must review the circumstances.
+AB1175|W|ws|Experience for a CPA license|The accountancy board uses updated education and experience rules for licensing. The required work experience depends on the applicant’s qualifications.
+SB710|F|o|Solar installations and property tax reassessment|The old section becomes inactive in 2027. It contains transition language for previously excluded solar systems, so check the current rules before claiming an exclusion.
+AB39|N|g|Local electrification plans|Cities and counties enter a planning window for electrification or decarbonization plans. The law sets January 1, 2030 as the outside deadline.
+AB759|W|ws|Using the title “architect-in-training”|Eligible candidates can apply for permission to use the title while working toward an architect’s license.
+AB1108|J|g|Independent examinations after deaths in custody|The law changes who can make findings and take part in examinations after certain in-custody deaths, including in counties with a combined sheriff and coroner.
+AB1418|W|wb|Health coverage waiting periods for health workers|Hospitals, clinics, home health agencies and hospices must report whether eligible employees can get coverage when they start work.
+SB412|M|wahb|Training for home care aides|Aides must complete extra training on clients’ special care needs before providing care and each year afterward.
+SB530|M|h|Medi-Cal access to nearby providers|When reviewing certain requests for exceptions to network standards, the state must also consider the payment rates a plan offered.
+SB702|G|g|Public lists of government appointments|The governor’s office must keep an online list of state boards and commissions. The law also covers legislative appointments.
+AB592|C|b|Temporary catering permits|The state stops issuing new COVID-19 temporary catering authorizations for alcohol service.
+AB1297|J|f|Keeping insurance during a family court case|Automatic temporary orders in covered family cases restrict both parties from letting insurance lapse through missed payments or failure to renew.
+SB655|H|rog|Indoor heat in homes and apartments|State agencies must consider safe maximum indoor temperatures when they work on relevant regulations. This provision sets no single statewide thermostat limit.
+SB676|N|go|Environmental court review after a wildfire|Certain projects in wildfire emergency areas can qualify for faster court review if they meet the law’s requirements.
+AB515|J|g|Written decisions after civil trials|The law changes procedures for requesting a judge’s written explanation of a decision and for entering judgment after a trial.
+AB747|J|rg|Serving court papers, including eviction notices and summonses|New rules cover how process servers document delivery and how county registers can be accessed. Special provisions apply to serving an eviction lawsuit.
+SB41|M|bh|Pharmacy benefit contracts|New restrictions apply to certain pharmacy benefit contracts issued, amended or renewed from January 1 or when the state sets up licensing, whichever is later.
+AB1134|J|f|More time to seek an annulment in some cases|A court may allow a late petition to annul a marriage for good cause. The law includes protections for people coerced into marriage.
+AB64|G|fg|Fees for certified vital records|New fee provisions apply to certified copies of records such as birth and death certificates. Local charges can affect the total.
+AB224|M|h|Essential benefits in individual and small-group policies|The law ties changes in covered essential health benefits to federal approval of a new California benchmark plan.
+AB348|M|hg|County mental health partnerships|Counties must operate programs that combine mental health care, support services and substance use treatment for people who meet the eligibility rules.
+AB1056|N|wb|Transferring commercial gill net permits|Commercial fishers face updated permit transfer requirements, including documentation of fishing history.
+SB62|M|h|Essential health benefits in managed care plans|A change in the set of essential benefits covered by certain plans depends on federal approval of California’s proposed benchmark.
+SB515|G|wg|More detail in local government hiring data|Cities and counties that collect ancestry or ethnicity information on new hires must provide additional categories.
+SB119|B|fg|Family resources in county plans|When counties update the relevant plans they must describe how mandated reporters will learn about resources to support families.
+AB1029|F|g|Reporting digital assets on financial disclosures|People covered by state conflict-of-interest rules face updated financial interest reporting for digital assets such as cryptocurrency.
+SB1090|H|og|Housing applications and lot splits in Altadena|Certain changes apply to applications received from January 1. The law has separate rules for specified ZIP codes in the Eaton Fire area.
+AB2341|S|ig|Language access during emergencies|The state must survey a sample of local agencies every three years about emergency services in languages other than English.
+SB125|M|bg|Medi-Cal managed care tax|The provider tax is scheduled to apply January 1 or on the required federal approval date, whichever comes later.
+AB150|E|fb|Emergency plans at child care facilities|Covered day care facilities must comply with emergency and disaster planning requirements. Licensing visits check that a plan is on file.
+SB133|E|wsg|State grants for teacher preparation|The teacher credentialing commission must develop a competitive grant program. The chapter also contains other education provisions with separate timelines.
+AB175|B|hb|Regional center service locations|Service vendors generally no longer need a physical office in a regional center’s area. Exceptions apply where a local site is necessary.
+SB164|M|hg|Changes to Medi-Cal contracts and renewals|The budget law sets January dates for several managed care rules and eligibility checks. The timing depends on the person’s coverage and federal requirements.
+SB174|J|g|Court hearings that require appearing in person|Courts must explain why a person must attend in person in proceedings covered by the remote appearance statute.
+SB1187|G|g|Inflation adjustments in open meeting rules|The Brown Act section on remote meetings begins adjusting a financial threshold annually using the California Consumer Price Index.
+SB186|F|b|Film production tax credits|New calculations apply to eligible taxpayers making a specified election for film and television credits for tax years beginning in 2027.
+AB1265|F|ob|Tax credits for restoring historic buildings|From 2027 through 2031 qualifying taxpayers with an allocation can claim a credit for rehabilitating a certified historic structure.
+AB126|W|wsf|Pregnancy leave for public school staff|The new sections cover leave for school employees affected by pregnancy, miscarriage, childbirth and related recovery. Other provisions address teacher training.
+AB179|H|rg|Financing rental housing|For ten years, the state generally sets aside at least 90% of its private activity bond ceiling for qualified rental projects. The law allows exceptions.
+SB296|F|vo|Property tax relief for qualifying disabled veterans|A partial exemption can apply to a qualifying primary home for lien dates from 2027 through 2031. Disability, ownership and other requirements apply.
+AB1294|F|rb|Property tax rules for new affordable units|A time-limited exemption covers certain new or converted homes in Alameda County, Sacramento County and San Francisco, subject to affordability rules.
+SB135|W|wf|Pregnancy leave at community colleges|Community college districts must provide covered employees with leave for pregnancy, childbirth, miscarriage, termination of pregnancy and recovery.
+SB180|F|b|A $400 first-year tax for qualifying LLCs|For tax years beginning in 2027 through 2029, covered limited liability companies pay $400 for their first taxable year.
+AB1697|W|wb|When a worker can be asked to repay job costs|The law specifies which employment contracts fall under the restrictions on clauses that require workers to pay when they leave a job.
+AB2270|F|br|Housing credits and farmworker housing|The definition of state funding includes certain low-income housing tax credit allocations for tax years starting in 2027.
+AB2555|E|fsig|Teacher meetings and English learner support|Parents and guardians gain meeting rights in January. Other changes to communication about English learners come later. See also SB 1412.
