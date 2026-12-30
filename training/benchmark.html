@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Gemma 4 WebGPU test · California Laws to Know</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:880px;padding:4vw 20px;background:#fff;color:#000;font:16px/1.55 system-ui}
+h1{font:bold 30px Arial}h2{font-size:1.2rem}button,select,input,a{font:inherit;border-radius:0;padding:8px;color:inherit}
+button{background:#000;color:white;border:none;cursor:pointer;padding:10px 20px}button:disabled{opacity:.5}
+fieldset{border:1px solid #000;border-radius:0;margin:24px 0}label{display:block;margin:10px 0}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.9rem}td,th{padding:6px;border-bottom:1px solid #000}
+tr.miss{background:#000;color:#fff}#status{font-weight:bold}div{overflow-x:auto}a{color:#000}input{width:100%}
+</style>
+<a href="../index.html">← California Laws to Know</a>
+<h1>Gemma 4 on WebGPU</h1>
+<p>Compare one model at a time on 40 fixed questions. Each has six candidates in a fixed order. The answer is A through F, or X when no candidate matches. This test measures the choice among candidates. To test the directory’s initial search, run the separate offline tests.</p>
+<fieldset id="fields" disabled><legend>Model for this run</legend>
+<label>Choose a model <select id="model"><option value="E2B">E2B · 2.39 GB</option><option value="E4B">E4B · 3.36 GB</option><option value="local">Local GPU .litertlm file</option></select></label>
+<label hidden id="upload">Use a GPU-compatible model<input type="file" id="file" accept=".litertlm"></label>
+<p>Run loads the LiteRT-LM runtime from jsDelivr and the selected public weights from Hugging Face unless you choose a local file. Persistent model caching is off. Load time depends on your connection and hardware.</p>
+<button id="run">Run test</button></fieldset>
+<button id="stop" hidden>Cancel</button><a id="download" hidden download="gemma-webgpu.json">Save results as JSON</a>
+<p role="status" id="status">Reading local test data…</p><p id="summary"></p>
+<div><table><thead><tr><th>Question</th><th>Key</th><th>Choice</th><th>ms</th></tr></thead><tbody id="body"></tbody></table></div>
+<script src="../src/gemma.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let test,docs,controller,url;
+const file=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r.text()};
+Promise.all([file('./eval.jsonl'),file('../src/data.json')]).then(([a,b])=>{
+ test=a.trim().split(/\r?\n/).map(s=>JSON.parse(s));
+ docs=new Map(JSON.parse(b).records.map(r=>[r.id,r]));
+ if(test.length!==40||!test.every(r=>r.messages[0].content===instruction&&makePrompt(r.question,r.ids.map(id=>docs.get(id)))===r.messages[1].content))throw Error('Test data is out of sync.');
+ el('fields').disabled=false;
+ el('status').textContent='Ready for '+test.length+' questions.';
+}).catch(err=>el('status').textContent='Serve the project over localhost and check the files. '+err.message);
+el('model').onchange=()=>el('upload').hidden=el('model').value!=='local';
+el('stop').onclick=()=>{controller?.abort();el('status').textContent='Stopping…'};
+el('run').onclick=async()=>{
+ const model=el('model').value,local=model==='local'?el('file').files[0]:null;
+ if(model==='local'&&!local){el('status').textContent='Select a file first.';return}
+ if(url)URL.revokeObjectURL(url);
+ el('download').hidden=true;el('fields').disabled=true;el('stop').hidden=false;
+ el('status').textContent='Starting WebGPU…';
+ el('summary').textContent='';el('body').replaceChildren();
+ const signal=(controller=new AbortController()).signal;
+ const report={model,revision:local?null:GEMMA[model].rev,localBytes:local?.size,started:new Date().toISOString(),rows:[]};
+ let engine;
+ try{
+  const t=performance.now();
+  engine=await gemmaLoad(local?'E2B':model,signal,p=>{if(!signal.aborted)el('status').textContent='Loading model · '+p+'%'},local,false);
+  report.loadMs=Math.round(performance.now()-t);
+  for(const row of test){
+   signal.throwIfAborted();
+   el('status').textContent='Running '+(report.rows.length+1)+' of '+test.length+'…';
+   const ts=performance.now();
+   const picked=await chooseLaw(engine,row.question,row.ids.map(i=>docs.get(i)),signal);
+   signal.throwIfAborted();
+   const ms=Math.round(performance.now()-ts),key=picked===-1?'X':picked<0?'Invalid':String.fromCharCode(65+picked);
+   const r={question:row.question,expected:row.answer,picked:key,ms,correct:key===row.answer};
+   report.rows.push(r);
+   const tr=el('body').insertRow();if(!r.correct)tr.classList.add('miss');
+   for(const s of [r.question,r.expected,key,ms])tr.insertCell().textContent=s;
+  }
+  el('status').textContent='Test complete.';
+ }catch(e){el('status').textContent=signal.aborted?'Test cancelled.':'Unable to run. '+e.message}
+ finally{
+  if(engine)try{await engine.close()}catch{}
+  el('fields').disabled=false;el('stop').hidden=true;
+  const rows=report.rows;
+  if(rows.length){
+   const lat=rows.map(r=>r.ms).sort((a,b)=>a-b),neg=rows.filter(r=>r.expected==='X');
+   report.stats={count:rows.length,correct:rows.filter(r=>r.correct).length,invalid:rows.filter(r=>r.picked==='Invalid').length,
+     rejections:neg.filter(r=>r.correct).length,outside:neg.length,medianMs:(lat[Math.floor((lat.length-1)/2)]+lat[Math.floor(lat.length/2)])/2};
+   const s=report.stats;
+   el('summary').textContent=s.correct+' of '+s.count+' correct · '+s.rejections+' of '+s.outside+' correct rejections · '+s.invalid+' invalid · '+s.medianMs+' ms median · '+(report.loadMs/1000).toFixed(1)+' s to load';
+   url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+   el('download').href=url;el('download').hidden=false;
+  }
+ }
+};
+</script></html>
