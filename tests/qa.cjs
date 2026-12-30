@@ -1,0 +1,101 @@
+const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=require("fs"),path=require('path');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disk-cache-size=1000000']});
+ try{
+ const page=await browser.newPage({viewport:{width:1370,height:1000}}),errs=[];
+ page.on('pageerror',e=>{console.error(e);errs.push(e.message)});
+ await page.goto('file://'+path.resolve('index.html'));await page.evaluate(()=>document.fonts.ready);
+ const txt=async s=>(await page.locator(s).first().innerText()).trim();
+ assert.equal(await txt('#brand'),'California Laws to Know');
+ assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
+ const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
+ for (let w of [1370,390,320,360,414,740,745,768,820,840,960,1024,1120,1121,1150,1190,1250,1500,1900]){
+  await page.setViewportSize({width:w,height:w<600?860:975});
+  const widths=await page.evaluate(()=>[document.documentElement.scrollWidth,getComputedStyle(document.querySelector('#groups')).height,document.querySelector('.record')?.getBoundingClientRect().top]);
+  console.log(w, widths);
+  assert(widths[0]<=w);assert(await page.evaluate(()=>document.querySelector('#groups').scrollWidth<=document.querySelector('#groups').clientWidth));
+  if([1370,390,768,320,1121].includes(w))await shot('page'+w)
+ }
+ assert.equal(await txt('#total'),'1,013');
+ await page.setViewportSize({width:1280,height:875});
+ assert.equal(await page.locator('#list .coverageLine').count(),12);
+ const verified=await page.evaluate(()=>{
+  const row=document.createElement('div');
+  return records.filter(r=>{
+   row.innerHTML=card(r);
+   const sources=[...row.querySelectorAll('.coverageLine a')];
+   if(!sources.length||sources.some(a=>a.protocol!=='https:'||a.target!=='_blank'||!a.relList.contains('noreferrer')))return false;
+   const shown=row.querySelectorAll('.coverageLine .story').length;
+   return shown===Math.min(2,coverage(r).stories.length);
+  }).length;
+ });
+ assert.equal(verified,1013);
+ // Intercept the test click in the DOM to keep the browser offline.
+ for(const w of [1280,375,320]){
+  await page.setViewportSize({width:w,height:830});
+  const card=page.locator('.record').filter({has:page.locator('[data-details="2025-AB435"]')});
+  const cal=card.locator('.coverageLine a').first();
+  assert.equal(await cal.textContent(),'CalMatters');
+  assert.match(await cal.getAttribute('href'),/^https:\/\/calmatters\.org\//);
+  assert.equal(await cal.getAttribute('target'),'_blank');
+  await cal.evaluate(a=>a.addEventListener('click',e=>{e.preventDefault();a.dataset.clicked='yes'},{once:true}));
+  await cal.click();
+  assert.equal(await cal.getAttribute('data-clicked'),'yes');
+  assert.equal(await page.locator('#detail[open]').count(),0);
+  await card.locator('[data-coverage]').click();
+  assert(await page.locator('#coverageTitle').evaluate(h=>{
+   const r=h.getBoundingClientRect(),d=h.closest('dialog');
+   return document.activeElement===h && r.top>=d.querySelector('.dialogHead').getBoundingClientRect().bottom-1 && r.bottom<=d.getBoundingClientRect().bottom && d.scrollWidth<=d.clientWidth;
+  }));
+  assert.match(await txt('.coverageDetail'),/booster seat/i);
+  assert((await page.locator('.coverageDetail li').count())>=3);
+  if(w!==320)await shot('coverage'+w);
+  await page.keyboard.press('Escape');
+ }
+ await page.setViewportSize({width:1280,height:875});
+ for(const [q,session] of [['AB 2496 2022','20212022'],['AB 2496 2026','20252026']]){
+  await page.fill('#q',q);await page.press('#q','Enter');
+  await page.locator('[data-details]').first().click();
+  assert.equal(await page.locator('.resources a').first().getAttribute('href'),'https://calmatters.digitaldemocracy.org/bills/ca_'+session+'0ab2496');
+  assert.equal((await page.locator('.coverageDetail a[href*="abc7.com"]').count())>0,q.endsWith('2022'));
+  await page.keyboard.press('Escape');
+ }
+ await page.click('#brand');
+ await page.fill('#q','AB 849 2025');await page.press('#q','Enter');
+ const noStory=page.locator('.record').first();
+ assert.equal(await noStory.locator('.story').count(),0);
+ assert.match(await noStory.innerText(),/CalMatters tracker/);
+ assert.match(await noStory.innerText(),/Find news/);
+ await noStory.locator('a').first().click({trial:true});
+ await noStory.locator('[data-details]').click();
+ assert.match(await txt('.coverageDetail'),/No article linked yet/);
+ await page.keyboard.press('Escape');
+ await page.fill('#q','AB 929 2026');await page.press('#q','Enter');
+ assert.equal(await page.locator('.coverageLine a[href$=".pdf#page=96"]').count(),1);
+ await page.click('#brand');
+ console.log('Story links, focused coverage navigation, mobile, prior sessions and news search fallback OK');
+ await page.click('[data-aud=r]');assert.equal(await txt('#total'),'27');await page.selectOption('#kind','law');
+ console.log('renters laws',await txt('#total'));await page.click('button[data-reset]');
+ for (const [q,bill] of [['Does my child need a booster seat?','AB 435'],['What is changing for renters?','AB 2025'],['can I use an AC unit in my condo?','AB 1684'],['Is my cat allowed in my rental?','SB 1296'],['AB 2025','AB 2025'],['SB 1296','SB 1296']]){
+  await page.fill('#q',q);await page.press('#q','Enter');console.log(q,await txt('.bill'));assert.equal(await txt('.bill'),bill)
+ }
+ await page.click('[data-details]');assert.match(await txt('#detail'),/April 1/);await shot('detail');
+ console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await page.keyboard.press('Escape');await page.reload();
+ assert.equal(await txt('#nSaved'),'1');await page.click('#saved');assert.equal(await txt('#total'),'1');await page.click('.mark');
+ assert.match(await txt('#list'),/No saved/);await page.click('#list [data-reset]');
+ await page.selectOption('#kind','law');assert.equal(await txt('#total'),'915');
+ await page.selectOption('#kind','provision');assert.equal(await txt('#total'),'97');
+ const downloading=page.waitForEvent('download');await page.click('#csv');const file=await (await downloading).path();console.log('CSV rows',fs.readFileSync(file,'utf8').split('\r\n').length);
+ const csv=fs.readFileSync(file,'utf8');assert.equal(csv.split('\r\n').length,98);
+ assert(csv.includes('Independent coverage')&&csv.includes('Bill trackers and indexes')&&csv.includes('https://calmatters.org/')&&csv.includes('https://calmatters.digitaldemocracy.org/'));
+ await page.click('button[data-page="2"]');assert.equal(await txt('[aria-current=page]'),'2');
+ await page.selectOption('#kind','');await page.selectOption('#topic','T');await page.selectOption('#order','number');console.log('tech',await txt('#total'));
+ await page.click('#settings');await page.selectOption('#size','local');await page.click('#enable');assert.match(await txt('#mStatus'),/first/);await page.keyboard.press('Escape');
+ await page.click('#sources');await page.keyboard.press('Escape');await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
+ await page.setViewportSize({width:375,height:840});await page.click('#brand');await page.click('#moreAud');await page.click('[data-aud=v]');await page.click('[data-details]');await shot('mDetail');await page.keyboard.press('Escape');
+ await page.click('#brand');await page.click('[data-aud=p]');assert.equal(await txt('#total'),'18');assert.equal(await txt('.bill'),'AB 2604');
+ await page.click('button[data-reset]');await page.fill('#q','AB 2074 2026');await page.press('#q','Enter');await page.click('[data-details]');assert.match(await txt('#detail'),/AB 2074/);await page.keyboard.press('Escape');
+ await page.fill('#q','<img onerror=alert(1)>');await page.press('#q','Enter');assert.equal(await page.locator('#applied img').count(),0);
+ assert.equal(errs.length,0);console.log('QA OK')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
