@@ -45,6 +45,11 @@ a:hover, .action:hover, header button:hover, #csv:hover { text-decoration-thickn
 .skip, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); white-space: nowrap }
 .skip:focus { width: auto; height: auto; padding: 12px; background: #fff; clip-path: none; z-index: 4 }
 .wrap { width: min(1000px, 100% - 80px); margin-inline: auto }
+#startupFallback ~ * { display: none !important }
+#startupFallback { padding-block: 36px }
+#startupFallback h1 { padding-block: 12px; border-bottom: 3px solid var(--gold) }
+#startupFallback p { max-width: 55ch; margin: 20px 0 }
+#startupFallback a { display: inline-flex; margin: 0 18px 12px 0; max-width: 100% }
 
 /* Heading and search */
 header, header nav, #ask, .line, .tools, .resultTitle, .controls, .meta, #applied,
@@ -392,6 +397,43 @@ progress { width: 100%; display: block }
 }
 </style>
 </head><body>
+<div class="wrap" id="startupFallback">
+  <h1 tabindex="-1">California Laws to Know</h1>
+  <p>The interactive directory couldn’t open. The text version lets you browse the January 1 changes without JavaScript.</p>
+  <a class="primary" href="https://california-laws-to-know.vercel.app/laws.html">Open the text version</a>
+  <a href="https://leginfo.legislature.ca.gov/faces/home.xhtml">California Legislative Information</a>
+</div>
+<script>// Independent of the directory scripts so even a failed startup has a way out.
+(()=>{
+ const panel=document.getElementById('startupFallback');
+ const onlinePage=location.protocol==='https:'||location.protocol==='http:';
+ const source=location.href.split('#')[0];
+ panel.remove();
+ if(onlinePage)panel.querySelector('a').href='/laws.html';
+ let failed=false;
+ function recover(){
+  if(failed)return;
+  failed=true;
+  document.body.replaceChildren(panel);
+  panel.querySelector('h1').focus();
+  if(onlinePage&&navigator.onLine)location.replace('/500.html');
+ }
+ // Ignore missing images, browser extensions and errors from external scripts.
+ window.addEventListener('error',e=>{
+  if(e.filename&&e.filename.split('#')[0]===source)recover();
+ });
+ window.addEventListener('unhandledrejection',e=>{
+  if(e.reason?.stack?.includes(source+':'))recover();
+ });
+ window.addEventListener('DOMContentLoaded',()=>{
+  if(!document.documentElement.hasAttribute('data-ready'))recover();
+  if(!failed&&onlinePage&&'serviceWorker' in navigator){
+   // Private browsing or storage limits must never block ordinary search.
+   try{navigator.serviceWorker.register('/recovery-worker.js').catch(()=>{})}catch{}
+  }
+ },{once:true});
+})();
+</script>
 <a class="skip" href="#browse">Skip to directory</a>
 <header class="wrap">
   <div class="identity">
@@ -475,6 +517,7 @@ THIS SOFTWARE.
 <span>Records checked <time datetime="2026-12-29">December 29, 2026</time></span>
 <a href="#help" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
 <button class="action" id="scopeBottom">Sources and dates</button>
+<a id="textVersion" href="https://california-laws-to-know.vercel.app/laws.html">Text version</a>
 <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">Credits and privacy</a>
 <a href="#brand">Back to top</a>
 </div></footer>
@@ -570,6 +613,7 @@ THIS SOFTWARE.
 <p><strong>Ask Gemma</strong> generates answers from matching entries on your device. Neither GPT nor a lawyer checks these replies before you see them. The assistant cannot look up later changes.</p>
 <p>Search and chat run in this browser. The site does not send your questions to a server or use analytics. Bookmarks stay in browser storage. Closing the assistant keeps the chat in this tab. Choose <strong>New chat</strong> or reload to clear it. Leave out private details.</p>
 <p>Opening the site, loading software and following links send ordinary web requests to the relevant providers. <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">Vercel’s privacy notice</a> covers the hosting service. External sites have their own policies.</p>
+<p>Your browser may save the public text directory, Help PDF and error pages so you can read them offline. These copies don’t include your searches, saved list or chats.</p>
 <p>When you load Gemma, jsDelivr supplies Google’s <a href="https://github.com/google-ai-edge/LiteRT-LM" target="_blank" rel="noopener noreferrer">LiteRT-LM</a> software. Hugging Face supplies <a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm" target="_blank" rel="noopener noreferrer">Gemma 4 E2B</a> or <a href="https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm" target="_blank" rel="noopener noreferrer">E4B</a> unless you choose a local model. These downloads use the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0 license</a>. WebGPU runs the model on your device. If you enable caching, model files may remain in browser storage after you close the tab.</p>
 </div></dialog>
 <dialog id="detail" aria-labelledby="detailTitle"></dialog>
@@ -14303,6 +14347,7 @@ function coverageDetail(r){
 }
 // A URL can identify a public record. Search text, filters and bookmarks stay local.
 const hosted=location.protocol==='https:'||location.protocol==='http:';
+if(hosted)$('textVersion').href='/laws.html';
 const lawHash=id=>'#law/'+id;
 function openLaw(id,focusCoverage){
  if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
@@ -14313,11 +14358,11 @@ function openLaw(id,focusCoverage){
 let historyCloses=0;
 function readLawLink(){
  if(!hosted&&!$('helpGuide').open)return;
- if(hosted&&location.hash.startsWith('#law/')){
+ if(hosted&&(location.hash==='#law'||location.hash.startsWith('#law/'))){
   const r=byId.get(location.hash.slice(5));
   if(r){view(r);return}
-  hint('That law link is unavailable. Try a bill number or a topic in the search box.');
-  focusResults();
+  location.replace('/law-not-found.html');
+  return;
  }
  if($('detail').open){historyCloses++;$('detail').close()}
 }
@@ -14572,5 +14617,6 @@ const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWid
 fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
 linkDialog('#about-this-guide',$('credits'));
 linkDialog('#help',$('helpGuide'));
+document.documentElement.setAttribute('data-ready','');
 </script>
 </body></html>

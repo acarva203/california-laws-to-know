@@ -76,6 +76,7 @@ if audience_icons.keys() != {'Everyone', *directory['audiences'].values()}:
 if icons.keys() != {r['id'] for r in directory['records']}:
     raise SystemExit('Update src/law-icons.json to match the directory record IDs.')
 html = page('index.html').replace('<!--HELP-->', read('help.html'))
+html = html.replace('/*RECOVERY*/', read('recovery.js'))
 menu_icons = set(re.findall(r'data-lucide="([^"]+)"', html))
 if symbols != {'subject-' + name for name in set(icons.values()) | set(audience_icons.values()) | menu_icons}:
     raise SystemExit('Rebuild src/lucide.svg with tools/import_icons.py to match the selected icons.')

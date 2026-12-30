@@ -18,6 +18,11 @@ a:hover, .action:hover, header button:hover, #csv:hover { text-decoration-thickn
 .skip, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); white-space: nowrap }
 .skip:focus { width: auto; height: auto; padding: 12px; background: #fff; clip-path: none; z-index: 4 }
 .wrap { width: min(1000px, 100% - 80px); margin-inline: auto }
+#startupFallback ~ * { display: none !important }
+#startupFallback { padding-block: 36px }
+#startupFallback h1 { padding-block: 12px; border-bottom: 3px solid var(--gold) }
+#startupFallback p { max-width: 55ch; margin: 20px 0 }
+#startupFallback a { display: inline-flex; margin: 0 18px 12px 0; max-width: 100% }
 
 /* Heading and search */
 header, header nav, #ask, .line, .tools, .resultTitle, .controls, .meta, #applied,

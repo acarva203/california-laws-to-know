@@ -152,6 +152,8 @@ node tests/qa.cjs
 node tests/help.cjs
 node tests/integration.cjs
 node tests/assistant.cjs
+python3 build.py --vercel
+node tests/recovery.cjs
 ```
 
 The integration and assistant UI tests simulate the runtime and avoid downloading a model. For a **real multi-GB download** in temporary Chrome, run `node tests/assistant-live.cjs E2B` for a conversation or `node tests/webgpu.cjs E2B` for four ranking choices. Either test also accepts `E4B`. Set `QA_URL` to the hosted site to test the live assistant.
@@ -172,6 +174,25 @@ node tests/check.cjs
 ```
 
 Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node tests/help.cjs` to check the hosted guide. Without that variable, both tests use the local HTML file.
+
+### Recovery pages
+
+The error pages and text directory share `src/standalone.html` and include their styles, artwork and navigation inline. Each works without the search app.
+
+| Problem | What readers see |
+| --- | --- |
+| Missing URL | Vercel serves `404.html` with [HTTP status 404](https://vercel.com/docs/routing/custom-404-pages). The address bar keeps the original URL. |
+| Broken law link | The directory checks the ID in `#law/…` in the browser and replaces an invalid link with `law-not-found.html`. |
+| JavaScript disabled | A link to the text directory appears in place of the interactive controls. |
+| Failed startup or uncaught directory error | The online guide opens `500.html`. The downloaded file shows recovery links in place. Handled errors such as a failed Gemma download stay in the app. |
+| Connection lost | After a successful visit and cache installation, a failed navigation shows `offline.html` and offers the saved text directory. |
+| Server outage | The installed service worker can serve `500.html`, `502.html`, `503.html` or `504.html`. Other 5xx responses share the temporary outage page. The HTTP status stays intact. |
+
+Vercel reserves [custom platform error pages](https://vercel.com/docs/custom-error-pages) for Enterprise. A first visit during a server outage can therefore show Vercel’s own error. Offline access also depends on browser support and available storage.
+
+The service worker tries the network first for same-origin page navigations. Its versioned cache contains only the text directory, public recovery pages and Help PDF. It excludes queries, saved selections, chat history and models. On updates it removes only earlier caches belonging to this directory.
+
+Run `node tests/recovery.cjs` after the Vercel build to simulate script failures and server errors locally. Set `QA_URL` to the deployed origin for the live checks. These visit a missing URL, check the full text directory, and take the test browser offline and back online. Only the local test server injects faults.
 
 ## Fine-tuning experiment
 

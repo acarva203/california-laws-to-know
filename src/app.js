@@ -108,6 +108,7 @@ function coverageDetail(r){
 }
 // A URL can identify a public record. Search text, filters and bookmarks stay local.
 const hosted=location.protocol==='https:'||location.protocol==='http:';
+if(hosted)$('textVersion').href='/laws.html';
 const lawHash=id=>'#law/'+id;
 function openLaw(id,focusCoverage){
  if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
@@ -118,11 +119,11 @@ function openLaw(id,focusCoverage){
 let historyCloses=0;
 function readLawLink(){
  if(!hosted&&!$('helpGuide').open)return;
- if(hosted&&location.hash.startsWith('#law/')){
+ if(hosted&&(location.hash==='#law'||location.hash.startsWith('#law/'))){
   const r=byId.get(location.hash.slice(5));
   if(r){view(r);return}
-  hint('That law link is unavailable. Try a bill number or a topic in the search box.');
-  focusResults();
+  location.replace('/law-not-found.html');
+  return;
  }
  if($('detail').open){historyCloses++;$('detail').close()}
 }
@@ -377,3 +378,4 @@ const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWid
 fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
 linkDialog('#about-this-guide',$('credits'));
 linkDialog('#help',$('helpGuide'));
+document.documentElement.setAttribute('data-ready','');

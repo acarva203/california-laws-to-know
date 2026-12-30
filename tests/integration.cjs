@@ -3,6 +3,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),http
 const serving=['/training/benchmark.html','/training/eval.jsonl','/src/data.json','/src/gemma.js','/index.html'];
 const server=http.createServer((req,res)=>{
  const pathname=req.url.split('?')[0];
+ if(pathname==='/law-not-found.html'){
+  res.setHeader('content-type','text/html; charset=utf-8');
+  res.end(fs.readFileSync('src/law-not-found.html'));return
+ }
  if(!serving.includes(pathname)){res.writeHead(404).end();return}
  res.setHeader('content-type',pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.html')?'text/html':'text/plain');
  res.end(fs.readFileSync('.'+pathname));
@@ -43,7 +47,8 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await tab.inputValue('#copyStatus input'),domain+'/index.html#law/2025-AB435');
  await tab.keyboard.press('Escape');await tab.waitForURL(domain+'/index.html?ref=test');
  await tab.goto(domain+'/index.html#law/missing');
- assert.match(await tab.locator('#modelNote').innerText(),/unavailable/);
+ await tab.waitForURL(domain+'/law-not-found.html');
+ assert.match(await tab.locator('h1').innerText(),/find that law/);
  await tab.goto(domain+'/index.html');
  console.log('Share links, Back and Forward, direct entry, clipboard fallback and missing records OK');
  await tab.click('#settings');await tab.click('#enable');await tab.waitForFunction(()=>document.querySelector('#mStatus').textContent.includes('is active on this device'));
