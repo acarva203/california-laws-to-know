@@ -32,7 +32,8 @@ header { padding: 38px 0 8px; align-items: flex-start; gap: 16px }
 h1 { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1.12 }
 #brand { text-decoration: none }
 header p { margin-top: 6px; font-size: 1rem }
-header nav { gap: 24px; font-size: .875rem }
+header nav { gap: 24px; font-size: .875rem; flex-wrap: wrap }
+header nav a { line-height: 36px }
 header button, #csv, .action { min-height: 36px; text-decoration: underline; white-space: nowrap }
 #saved[aria-pressed=true], #settings { font-weight: 700 }
 #settings.on { text-decoration-thickness: 2px }
@@ -136,6 +137,22 @@ body:has(dialog[open]) { overflow: hidden }
 .close svg { width: 21px; height: 21px }
 .close:hover svg { stroke-width: 2.5 }
 .inside { padding: 23px 26px 28px; line-height: 1.55; overflow-wrap: anywhere }
+.helpBody h3 { font-size: 1.08rem }
+.helpBody ol, .helpBody ul { padding-left: 1.35em; margin: 9px 0 0 }
+.helpBody ol li::marker { font-weight: 600 }
+.helpBody li + li { margin-top: 7px }
+.helpActions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; margin: 17px 0 20px; font-size: .9rem }
+.helpActions a { padding: 9px 0 }
+.helpBody details { margin: 0; border-top: 1px solid #bbb }
+.helpBody details:last-of-type { border-bottom: 1px solid #bbb }
+.helpBody summary { padding: 13px 4px; line-height: 1.35 }
+.helpBody summary::marker { font-size: .85em }
+.helpBody summary:focus-visible { outline-offset: -2px }
+.helpBody details[open] { padding-bottom: 17px }
+.helpBody details p { margin: 0; white-space: normal }
+.helpBody details p+p, .helpBody details ul+p { margin-top: 10px }
+.helpBody details ul { font-size: .94rem }
+.helpNotice { margin-top: 18px; color: #444 }
 .prose h2 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.025em; margin-bottom: 12px }
 .prose h3 { font-size: 1rem; margin: 20px 0 4px }
 .prose p+p { margin-top: 12px }
@@ -201,7 +218,7 @@ progress { width: 100%; display: block }
   header { padding: 24px 0 0; display: block }
   h1 { font-size: clamp(1.5rem, 7.5vw, 1.875rem) }
   header p { margin-top: 4px; font-size: .9375rem }
-  header nav { margin-top: 8px; gap: 22px }
+  header nav { margin-top: 8px; gap: 0 16px }
   #q { padding-inline: 10px; height: 44px }
   #q::placeholder { font-size: .91rem }
   .search { padding-inline: 17px }
@@ -235,6 +252,10 @@ progress { width: 100%; display: block }
   .primary, .light { padding-inline: 13px; font-size: .91rem }
 }
 @media (max-width: 480px) {
+  #helpGuide { width: calc(100% - 20px); max-height: 96dvh }
+  .helpBody { font-size: .94rem; padding: 16px }
+  .helpActions { gap: 4px 14px; font-size: .86rem }
+  .helpBody summary { padding-block: 14px }
   #prefs { width: calc(100% - 20px); max-height: 96dvh }
   #chatPanel { padding: 14px }
   #chatPanel[data-mode=ready] { display: flex; align-items: stretch }

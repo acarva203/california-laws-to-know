@@ -202,6 +202,7 @@ function initChat(){
   const q=$('question').value.trim()||pinnedLaw?.bill||'';
   $('prefs').close();
   if($('detail').open)$('detail').close();
+  if($('helpGuide').open)$('helpGuide').close();
   if(q){reset();ask(q)}else $('q').focus();
  };
  $('prefs').addEventListener('close',()=>{

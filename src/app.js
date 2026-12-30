@@ -94,17 +94,21 @@ function openLaw(id,focusCoverage){
  if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
  view(byId.get(id),focusCoverage);
 }
+// A close event is queued. Back, Forward and Escape can all run before it
+// arrives. Only a user dismissal should cause another history traversal.
+let historyCloses=0;
 function readLawLink(){
- if(!hosted)return;
- if(location.hash.startsWith('#law/')){
+ if(!hosted&&!$('helpGuide').open)return;
+ if(hosted&&location.hash.startsWith('#law/')){
   const r=byId.get(location.hash.slice(5));
   if(r){view(r);return}
   hint('That law link is unavailable. Try a bill number or a topic in the search box.');
   focusResults();
  }
- if($('detail').open)$('detail').close();
+ if($('detail').open){historyCloses++;$('detail').close()}
 }
 $('detail').addEventListener('close',()=>{
+ if(historyCloses){historyCloses--;return}
  if(!hosted||$('detail').open||!location.hash.startsWith('#law/'))return;
  if(history.state?.fromDirectory)history.back();
  else history.replaceState(null,'',location.pathname+location.search);
@@ -255,15 +259,21 @@ $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
 $('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
 $('sources').onclick=$('scopeBottom').onclick=$('creditSources').onclick=()=>show($('about'));
-function readCreditsLink(){
- if(location.hash==='#about-this-guide'){
-  if(!$('credits').open)show($('credits'));
- }else if($('credits').open)$('credits').close();
+function linkDialog(hash,dialog){
+ function sync(){
+  if(location.hash===hash){
+   if(!dialog.open)show(dialog);
+  }else if(dialog.open)dialog.close();
+ }
+ window.addEventListener('hashchange',sync);
+ dialog.addEventListener('close',()=>{
+  if(!dialog.open&&location.hash===hash)history.replaceState(null,'',location.href.split('#')[0]);
+ });
+ sync();
 }
-window.addEventListener('hashchange',readCreditsLink);
-$('credits').addEventListener('close',()=>{
- if(location.hash==='#about-this-guide')history.replaceState(null,'',location.href.split('#')[0]);
-});
+// Show a real result over Help without resetting the reader’s search or filters.
+$('helpExample').onclick=()=>view(byId.get('2025-AB435'));
+if(!hosted)$('helpPDF').href='data:application/pdf;base64,/*PRINTABLE_HELP*/';
 $('chatCredits').onclick=()=>{
  show($('credits'));
  const note=$('chatHow');
@@ -345,4 +355,6 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();readLawLink();initChat();readCreditsLink();
+fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
+linkDialog('#about-this-guide',$('credits'));
+linkDialog('#help',$('helpGuide'));

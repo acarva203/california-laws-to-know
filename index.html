@@ -40,7 +40,8 @@ header { padding: 38px 0 8px; align-items: flex-start; gap: 16px }
 h1 { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1.12 }
 #brand { text-decoration: none }
 header p { margin-top: 6px; font-size: 1rem }
-header nav { gap: 24px; font-size: .875rem }
+header nav { gap: 24px; font-size: .875rem; flex-wrap: wrap }
+header nav a { line-height: 36px }
 header button, #csv, .action { min-height: 36px; text-decoration: underline; white-space: nowrap }
 #saved[aria-pressed=true], #settings { font-weight: 700 }
 #settings.on { text-decoration-thickness: 2px }
@@ -144,6 +145,22 @@ body:has(dialog[open]) { overflow: hidden }
 .close svg { width: 21px; height: 21px }
 .close:hover svg { stroke-width: 2.5 }
 .inside { padding: 23px 26px 28px; line-height: 1.55; overflow-wrap: anywhere }
+.helpBody h3 { font-size: 1.08rem }
+.helpBody ol, .helpBody ul { padding-left: 1.35em; margin: 9px 0 0 }
+.helpBody ol li::marker { font-weight: 600 }
+.helpBody li + li { margin-top: 7px }
+.helpActions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; margin: 17px 0 20px; font-size: .9rem }
+.helpActions a { padding: 9px 0 }
+.helpBody details { margin: 0; border-top: 1px solid #bbb }
+.helpBody details:last-of-type { border-bottom: 1px solid #bbb }
+.helpBody summary { padding: 13px 4px; line-height: 1.35 }
+.helpBody summary::marker { font-size: .85em }
+.helpBody summary:focus-visible { outline-offset: -2px }
+.helpBody details[open] { padding-bottom: 17px }
+.helpBody details p { margin: 0; white-space: normal }
+.helpBody details p+p, .helpBody details ul+p { margin-top: 10px }
+.helpBody details ul { font-size: .94rem }
+.helpNotice { margin-top: 18px; color: #444 }
 .prose h2 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.025em; margin-bottom: 12px }
 .prose h3 { font-size: 1rem; margin: 20px 0 4px }
 .prose p+p { margin-top: 12px }
@@ -209,7 +226,7 @@ progress { width: 100%; display: block }
   header { padding: 24px 0 0; display: block }
   h1 { font-size: clamp(1.5rem, 7.5vw, 1.875rem) }
   header p { margin-top: 4px; font-size: .9375rem }
-  header nav { margin-top: 8px; gap: 22px }
+  header nav { margin-top: 8px; gap: 0 16px }
   #q { padding-inline: 10px; height: 44px }
   #q::placeholder { font-size: .91rem }
   .search { padding-inline: 17px }
@@ -243,6 +260,10 @@ progress { width: 100%; display: block }
   .primary, .light { padding-inline: 13px; font-size: .91rem }
 }
 @media (max-width: 480px) {
+  #helpGuide { width: calc(100% - 20px); max-height: 96dvh }
+  .helpBody { font-size: .94rem; padding: 16px }
+  .helpActions { gap: 4px 14px; font-size: .86rem }
+  .helpBody summary { padding-block: 14px }
   #prefs { width: calc(100% - 20px); max-height: 96dvh }
   #chatPanel { padding: 14px }
   #chatPanel[data-mode=ready] { display: flex; align-items: stretch }
@@ -277,6 +298,7 @@ progress { width: 100%; display: block }
     <p>Effective <time datetime="2027-01-01">January 1, 2027</time> · <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">About this guide</a></p>
   </div>
   <nav aria-label="Directory tools">
+    <a href="#help" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
     <button id="sources">Sources</button>
     <button id="saved" aria-pressed="false">Saved (<span id="nSaved">0</span>)</button>
     <button id="settings" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
@@ -309,10 +331,83 @@ progress { width: 100%; display: block }
 <footer><div class="wrap">
 <p><strong>Independent guide by Aishwari Sirur.</strong> General information only. This guide does not provide legal advice.</p>
 <span>Records checked <time datetime="2026-12-29">December 29, 2026</time></span>
+<a href="#help" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
 <button class="action" id="scopeBottom">Sources and dates</button>
 <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">Credits and privacy</a>
 <a href="#brand">Back to top</a>
 </div></footer>
+<dialog id="helpGuide" aria-labelledby="helpTitle">
+  <div class="dialogHead">
+    <h2 id="helpTitle">How to use this guide</h2>
+    <button class="close" data-close="" data-icon="x" aria-label="Close help"></button>
+  </div>
+  <div class="inside helpBody">
+    <h3>Try a search</h3>
+    <ol>
+      <li>Type “Does my child need a booster seat?” and choose <strong>Search</strong>.</li>
+      <li>Find AB 435. Open <strong>When kids can ride without a booster seat</strong>.</li>
+      <li>Look for <strong>January 1, 2027 provision</strong> to see what starts that day. Choose <strong>Official bill text</strong> to check the rule and its exceptions.</li>
+    </ol>
+    <div class="helpActions">
+      <button id="helpExample" type="button" class="primary" aria-haspopup="dialog" aria-controls="detail">Open AB 435</button>
+      <a id="helpPDF" href="help.pdf" download="California-Laws-Help.pdf">Download help (PDF)</a>
+    </div>
+    <details data-print-page="1">
+      <summary>Search by audience, topic or bill</summary>
+      <p>Pick a group under <strong>Who’s affected?</strong> On a phone, tap <strong>All groups</strong> to see all 15. You’ll find AB 435 under both Drivers and Parents. Choose <strong>Everyone</strong> to remove the audience filter.</p>
+      <p>You can also type a topic like “pet policies” or a bill number like <strong>SB 1296</strong>. Bill numbers repeat. If you get the wrong one, add the year, as in <strong>AB 2496 2022</strong>.</p>
+    </details>
+    <details data-print-page="1">
+      <summary>Filters, counts and page numbers</summary>
+      <p>Choose <strong>Filters</strong> to jump back to the audience list. Use <strong>All topics</strong> to pick a subject. The <strong>All types</strong> menu lets you choose which of the 1,013 changes to see.</p>
+      <ul>
+        <li><strong>New laws</strong> (915) take effect January 1, 2027.</li>
+        <li><strong>Earlier laws</strong> account for 97 changes tied to that date.</li>
+        <li><strong>Wage rate</strong> is the state’s minimum wage update.</li>
+      </ul>
+      <p>The number beside the heading counts all matches. You’ll see up to 12 per page. Use the numbers or arrows at the bottom to keep reading.</p>
+      <p><strong>Featured</strong> puts selected entries first. After a search, <strong>Best match</strong> ranks results by relevance. Open that menu to sort by bill number, title or chapter.</p>
+    </details>
+    <details data-print-page="2">
+      <summary>Bill numbers, dates and exceptions</summary>
+      <p><strong>AB</strong> means Assembly Bill, <strong>SB</strong> means Senate Bill and <strong>Prop</strong> means Proposition. <strong>DIR</strong> is the Department of Industrial Relations. A chapter number identifies a law in that year’s state records.</p>
+      <p>Why does AB 435 say <strong>Earlier law · 2025</strong>? It passed in 2025. Its <strong>effective date</strong> was January 1, 2026. The new seat belt test starts a year later, on January 1, 2027. That’s the test’s <strong>operative date</strong>.</p>
+      <p>Open a title to see dates, who wrote the bill and who it affects. Expand the <strong>excerpt</strong> for part of the state record. Check the full text for deadlines and exceptions.</p>
+      <p>If you see <strong>Gemma draft reviewed by GPT</strong>, one AI wrote the summary and another checked it.</p>
+    </details>
+    <details data-print-page="2">
+      <summary>Official sources and news coverage</summary>
+      <p>Read the state’s wording in a new tab with <strong>Official bill text</strong>, <strong>Read state code</strong> or <strong>State announcement</strong>.</p>
+      <p><strong>Coverage</strong> links to reporting. <strong>Analysis</strong> and <strong>Guides</strong> explain a change. Choose a publisher to read one story or <strong>more</strong> for the full list. A <strong>proposal</strong> story may cover an earlier draft.</p>
+      <p><strong>Bill info</strong> links to trackers. <strong>Find news</strong> searches Google News for that law.</p>
+      <p>Open <strong>Sources</strong> to see how we checked the dates. <strong>About this guide</strong> explains who built the site, how we used AI and what stays in your browser.</p>
+    </details>
+    <details data-print-page="2">
+      <summary>Save, share or export results</summary>
+      <p>Tap the bookmark beside a result or choose <strong>Save</strong> in its details. <strong>Saved</strong> shows your list in this browser. Tap the bookmark again to remove it. Clearing site data can erase your list.</p>
+      <p>On the website, <strong>Copy link</strong> shares one entry without your question. <strong>Export CSV</strong> saves every page of matches in a spreadsheet file. Want just your bookmarks? Open <strong>Saved</strong> first.</p>
+    </details>
+    <details data-print-page="2">
+      <summary>Ask Gemma a follow-up question</summary>
+      <p>Open a law and choose <strong>Ask Gemma</strong> to ask about that entry. A new chat from the top of the site searches the whole directory, even if you’ve set filters.</p>
+      <p>Type a question and choose <strong>Load Gemma and ask</strong>. Your browser needs WebGPU to run Gemma. E2B is 2.39 GB and E4B is 3.36 GB. To skip the download, choose <strong>Use directory search</strong>.</p>
+      <p>Try “Who does that apply to?” and press <strong>Send</strong>. <strong>Stop</strong> cancels a reply. Close Gemma and your chat stays in this tab. <strong>New chat</strong> clears it and the selected law.</p>
+      <p>Leave out personal details. AI can get dates and exceptions wrong, so check the numbered links.</p>
+    </details>
+    <details data-print-page="1">
+      <summary>I can’t find a match</summary>
+      <p>Check the filters above the results. Select the small × beside one to remove it. If you see <strong>Search all changes</strong>, it keeps your question and drops the filters. <strong>Edit search</strong> lets you try fewer words.</p>
+      <p><strong>Reset all</strong> clears your search and filters. Your bookmarks stay saved. This directory covers California state changes. A city ordinance or federal law won’t show up here.</p>
+    </details>
+    <details data-print-page="1">
+      <summary>Keyboard and phone shortcuts</summary>
+      <p>Press <strong>Tab</strong> to move between controls and <strong>Enter</strong> to follow a link. Press <strong>Escape</strong> or tap the × in the corner to close a window.</p>
+      <p><strong>Back to top</strong> keeps your results. Selecting <strong>California Laws to Know</strong> at the top starts over. You can find <strong>Help</strong> at either end of the page.</p>
+    </details>
+    <p class="small helpNotice">Records checked December 29, 2026. This guide provides general information only. For advice about your situation, ask a lawyer.</p>
+  </div>
+</dialog>
+
 <dialog id="credits" aria-labelledby="creditsTitle">
 <div class="dialogHead"><h2 id="creditsTitle">About this guide</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div>
 <div class="inside prose">
@@ -13640,6 +13735,7 @@ function initChat(){
   const q=$('question').value.trim()||pinnedLaw?.bill||'';
   $('prefs').close();
   if($('detail').open)$('detail').close();
+  if($('helpGuide').open)$('helpGuide').close();
   if(q){reset();ask(q)}else $('q').focus();
  };
  $('prefs').addEventListener('close',()=>{
@@ -13747,17 +13843,21 @@ function openLaw(id,focusCoverage){
  if(hosted)history.pushState({fromDirectory:true},'',lawHash(id));
  view(byId.get(id),focusCoverage);
 }
+// A close event is queued. Back, Forward and Escape can all run before it
+// arrives. Only a user dismissal should cause another history traversal.
+let historyCloses=0;
 function readLawLink(){
- if(!hosted)return;
- if(location.hash.startsWith('#law/')){
+ if(!hosted&&!$('helpGuide').open)return;
+ if(hosted&&location.hash.startsWith('#law/')){
   const r=byId.get(location.hash.slice(5));
   if(r){view(r);return}
   hint('That law link is unavailable. Try a bill number or a topic in the search box.');
   focusResults();
  }
- if($('detail').open)$('detail').close();
+ if($('detail').open){historyCloses++;$('detail').close()}
 }
 $('detail').addEventListener('close',()=>{
+ if(historyCloses){historyCloses--;return}
  if(!hosted||$('detail').open||!location.hash.startsWith('#law/'))return;
  if(history.state?.fromDirectory)history.back();
  else history.replaceState(null,'',location.pathname+location.search);
@@ -13908,15 +14008,21 @@ $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
 $('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
 $('sources').onclick=$('scopeBottom').onclick=$('creditSources').onclick=()=>show($('about'));
-function readCreditsLink(){
- if(location.hash==='#about-this-guide'){
-  if(!$('credits').open)show($('credits'));
- }else if($('credits').open)$('credits').close();
+function linkDialog(hash,dialog){
+ function sync(){
+  if(location.hash===hash){
+   if(!dialog.open)show(dialog);
+  }else if(dialog.open)dialog.close();
+ }
+ window.addEventListener('hashchange',sync);
+ dialog.addEventListener('close',()=>{
+  if(!dialog.open&&location.hash===hash)history.replaceState(null,'',location.href.split('#')[0]);
+ });
+ sync();
 }
-window.addEventListener('hashchange',readCreditsLink);
-$('credits').addEventListener('close',()=>{
- if(location.hash==='#about-this-guide')history.replaceState(null,'',location.href.split('#')[0]);
-});
+// Show a real result over Help without resetting the reader’s search or filters.
+$('helpExample').onclick=()=>view(byId.get('2025-AB435'));
+if(!hosted)$('helpPDF').href='data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAoaHR0cHM6Ly9jYWxpZm9ybmlhLWxhd3MtdG8ta25vdy52ZXJjZWwuYXBwLykKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyA0NiAyNiAxOTYuNTkgNDAgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vY2FsaWZvcm5pYS1sYXdzLXRvLWtub3cudmVyY2VsLmFwcC8pCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgNDYgNjU2IDU2NiA2ODkgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vY2FsaWZvcm5pYS1sYXdzLXRvLWtub3cudmVyY2VsLmFwcC8jbGF3LzIwMjUtQUI0MzUpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgNjYgNTUzIDE4OS4xNTQ1IDU2Ny41IF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago3IDAgb2JqCjw8Ci9Bbm5vdHMgWyA0IDAgUiA1IDAgUiA2IDAgUiBdIC9Db250ZW50cyAxNCAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDEzIDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAKICAvVHJhbnMgPDwKCj4+IC9UeXBlIC9QYWdlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2NhbGlmb3JuaWEtbGF3cy10by1rbm93LnZlcmNlbC5hcHAvKQo+PiAvQm9yZGVyIFsgMCAwIDAgXSAvUmVjdCBbIDQ2IDI2IDE5Ni41OSA0MCBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKOSAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAoaHR0cHM6Ly9jYWxpZm9ybmlhLWxhd3MtdG8ta25vdy52ZXJjZWwuYXBwLyNsYXcvMjAyNS1BQjQzNSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyA0NiA2NjAgNTY2IDY5MyBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKMTAgMCBvYmoKPDwKL0Fubm90cyBbIDggMCBSIDkgMCBSIF0gL0NvbnRlbnRzIDE1IDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgMTMgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIAogIC9UcmFucyA8PAoKPj4gL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjExIDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgMTMgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iagoxMiAwIG9iago8PAovQXV0aG9yIChDYWxpZm9ybmlhIExhd3MgdG8gS25vdykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIyOTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChDYWxpZm9ybmlhIExhd3MgdG8gS25vdykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMjYxMjI5MDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKEhlbHAgZm9yIHRoZSBKYW51YXJ5IDEsIDIwMjcgQ2FsaWZvcm5pYSBsYXcgZGlyZWN0b3J5KSAvVGl0bGUgKEhvdyB0byB1c2UgQ2FsaWZvcm5pYSBMYXdzIHRvIEtub3cpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKMTMgMCBvYmoKPDwKL0NvdW50IDIgL0tpZHMgWyA3IDAgUiAxMCAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjE0IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIyMzEKPj4Kc3RyZWFtCkdhdG08PyNTSzsmcTBNWFFxK1cpPUZRJ2pvTWliQ0VyLUcqXW9Ab0JKNnVAPGIlKm5cZmozJGByciMhZCxcOi5fYWZdVi4rSjxDZ0IkU1ZnMVVARzBhIVwra1ZcUlZITUxQPTM6XzsmaTZjJSE5ZEhWc2k/WDtAXitVKyJBKyspLGlyRXE8Njk1I0MsbWhLLUMnNG5GR1xoNCw2J0tcW2FVPktebnFpNF1hQyVfR0AqckgvbD9LP2VNSF0sRU4iTnVHRj9VYGNXXXIwZUM2OWd1OU47PCs8LmtjYG5HPypCR0FlQSNXLWlJJTpUQnVeX0pvSyFWVU11KixNU1BpZ0ItMyFsLD0vMFlTYkVkJkssXCZYbkgpdDBgVDlGTzp1a2dza29pVzppNVdFRGVYSi5Saj82JiliMGdxdDFORGUmXVM2Zj0lQDJoZTBEViVXNU8xLTk2STAidE5kbUArNmk4VTErIjNYPSN0PyIuJHJFV247KytTXyomcSY/RSYiNzk9XWtQYy47PmE3O2puTTY3XlxKTmFnRyREUSghWEdtPmhwUW5AKU0nTFwoPyJuK00pckVkc2BlIToyaj8oKFJnKDI+WzgmS2hoNGVvbTM8cykxbW9zSUtGKl9EZHFedVg3NyhXMzw9RVIkTVBtTiwiX2BbNi1PTSE7WVJuUXFwRy5bXiJQRS5tX1VaKDR1SVMiN0tWWERGNTMnbEEhbk8uX09QcWFTcWQyTkhzVmNFSWZkXi9vPm0nVj0hPiYkb18rU187PSldLjdiLyY3P1pPclkoN0NqcWU+LyFyZF1SOCllWzdvaHE+WGxgUWYzSFQzZj8iaWNRJj0pN0s7P2RodCtiKVAkO0M+MGByTV9nKE84OyFXNUw5VzZzbigwU1FOJkpbMHFJTThcSkwtLjw0VzY8M2hCJzc1ZXNTYEBramMpKyM+Ozo8JCg5NTxRSTdoNDNvUmBmZTctR2pDZGY1My0zR0dWWlcvRHM5UDk0Y1FyM29lRkZsZChbY2NudWsoVU4lcmlRM1Y2QC1PKSxbV1tbJi9ndD9tXGYiOG9MJGZZPCpeVHVwR29DLDswQkFvZi9cMms5JD90U0ZrUzg7VDRNXkFLbGxUTChXLnFHM24pXk09MTtGOjE9SzIvR14hKFBLQldhJyNSKyU8YUViTztrKClYP1RdXHAzY2w9LS8tX09QIkFbZzwvYlA3aG44PVlnX1s1aytHMCcwXzYlb1lgP3FRSUwvLGhuUDRTN05hOlohay05UC9wdCdxZUNYcVM+UDplUG5OK0wqUTZIY3F0KFxtYkhjZ0RDPjNyZ2lfb2NQaEJgV0VyKE09cy9HZ3NiViI2JFFdL0peUzpuLiNqc2U3OVUqJzA4alxOZlNzXkg7J2llRSlRVixVSyc6c2dtXSYubT9sc080b0lVdGlSNWQkXURCSWFvIThUb280U2lWVkhkcy03SGszdV5Mbi5UPjRrWmltL0AyaFpUSUlTbS5VNl9HO01ER2dfTVNzaTA6NCw4MW4wSi8lOkIoRzUrNzJhWVdRcE1iUkxESyIhOSdRKUtARSNiaWRcLj1zVkVCbU5WO2RiTkJUNi9HazEzZ3VTQGQ8PVEmNmcoQFxgOnA7SlpsTFVAayxrbU83YlNkSFVocXQ7OEltck9IWyokXXUhVz83bS5UcHNrUSs8LiNsKDRtLyI1VyZCPChoKEVlQTctKixzQkxBSTRyamxlWllPLGQ8cUlJR0pTW3BTcycxRGFuIzhgK0VaLHRHSWNgO2dCSUhBSDVYWUZoYSw/MT5MS01tKkRPXllLOFNdVUo7VjdySlUvdGs9ZzBCY0pWaG5NS08ia0xvPmBtLGZFPGVwbHB1JiU/YT1BOCZwK3UlWTxxdTtdMyQ6QSNJTT9NIWIrMChBTyE+dFUrV0lLVSloIyEyKGktMHFxaHFcWVhYQ2MrZGZrLks+JEVVKVdaLHAlPCU9SjhoTlA1NVdxVVQ2QzFdSGBORV5KIi0xRENMK2ZpbkFaZ1JmUUUlW1ZnT2lXMmgqNVNaY3MjQy0uc2NvaChpMzNrbXIsJT1UXWFuajdBKylbUCd0L0hKLkoiXlNYLFpncyVOYFc3W0EzYis6TV89T2JOVjE9aFdbMEdfbTNLN1VzRUpFRzNfJDFpOGorTE1cWC4vV1ZDMVEjTTxZOF0vbCxKMyIwRTRWUlJPKy1uSC40XEUzXW43NV4zMl5xb11RKFVAT2hgKysmYVs/TCcjMDdILCoxIkArOlNdWzpDYnUiK0EiTiNCcEE5ZjkrRVwqZWQuXm5YOzd0cFhnPHVeJj5lbE5xXEMxbE5vQjxNNDtWcyZAWmdvYGNwLTAqKVVPS0tWJ28xJkxvKDpeT09MXWQxcnVgZWhBXDxSUzkyW2k4MiNZbXNrI2dqN0pCa046YlZYQGRbRC06V0AqVGBXa3FKSy5hUmhzaV5wb3JgZnVcTnU4Wm1eLGRhNWJZJFwoZCQtIyNkSDFtR0A4Tzk4MDRVXi8oUmQvTi9saSwjcytLRWViKz4naSRhNiJXNlJUayU8IjsnSC9gV051RWdqJWlqNjRCblgkLG9lTCtDIWxAYkNwWkVOIyc1LzpZcGVaLUtrWic6JGsrdSdnOUtZdTtQMzEzJDJcYC0pOyo4OnMsUiVEZTtvND1qRjQ0YWNNQnRnTnNIX1hER3F0J1xKQTtZTEFIZycxbl9DITpoTSoqbU0zazdIbkYqREtUO2k4XHUhUHVCNjxYSDdldGhPMlFBPGo9K1BMcmhLajhyTjsiWTZOR0VwOD4ndC9HIy1kSnNmSF1aaztrYHBDMVM5cSo/Rmc6LCs9KF1HT2tZXy5iZUFiYVwpU08wKUZwYGkoLV4uXFNwJSQhMER1bDtbJT9vaSJMbUVQJSpYMVQwIShfJENmaDk0Rmk7JEdcdWoqVkZ1Py1wMkQyIlFhclZqaVk1U1taYDZrT34+ZW5kc3RyZWFtCmVuZG9iagoxNSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyNDY0Cj4+CnN0cmVhbQpHYXRVND8kImBAJnEwTVhrYmhZQS9SKExCOGFxdE0qUVJLWFdTUT9zXXJrU0kwKjtXVVtFclNFSypoU1dUJ2QwdFtLZGRqNkE6UktCKTpQMFRAOVImSE1HR0w0XkFZKk5wNUI/UixXZT1GLEM0TUpCIjVGSEAtcTInOGxbLTVFMnNlcFokRlQ1dDYtV2s6OFUsO0lxUkE5aVdWPFVjK08vVGpLPVZxMiorQGRKMm1CNU0xZyheT0RDTXApRS1rKjA3WypzL2k8L0M6NGhLOzo4LC5eITFrRkV0VyU1RCwpU05AYU0iZlY0IyhKa3RaXVM3WmNcSVooTEFRW05AZGcoTHBnWlJaWD02Z05EYGpSbkRfbCZoXWFtNj4vTGcvSk07VnJMUixaRydRLCVPZio4NWM2Ji5Ha1lYOTs+dDFpc3BJbilKZVJTcmRuTDA9RCZSVm0nPSxqKHMnKHB1QF9uWUVALU45QFk0JWMrKU9yVkxnVU1ULTtcW1xHJDVDRktQVVYnaDFUZF8lQEMtaGtEZjtRaC06MGApbWhxK2tXJGYpQmI2QFU9YmNCdUFOb1AtWyhSQ0A6UWUuaytcMUo6WUg7LGJbcUQkbWEvQ0JvcUtgYE5JRTxpXllJaiFeNEhWaDVSRGMzPEUiWSJGMi9FVSkiMCJZYSlOaTRKV3JRMkFhZ105PVg9U3NFIy0ocTArUz0zaT9QKl83XF4xXm8vJk4kT1kyVStFOUlZOXBpY0IvRU9ePj5qIjFvW2coRj8iIzRwKFc1LFhIVFMkdSFJPmFbcCw5cWo0Tl5VWik7VW1pQVdNPipWIUxpUDUwXFxhUUAxcC9tRiwhO0JgTFg+Zic6ZV1nXylcbTdkVWBcW1EyI19aTUk8dExkS1piLF8+J0wpY0lqOEo9ZGFFJXRdai9YJD5CZyNxW2JwOU04KSVGS0hJamRabCU1aHJYOnVbW08+I0NDNChpKEw4TF5DZF0ncj8paj9PYD9SWEhVcmpHREpqR0slL0xrUzoqLFcpdXJfL0tuUCclYU1VU2p1V2ZrOm5kczU8Sl9USWcoK0pEcSwqcFdHLzUkbG5lQzhRS1txYVovJ1g6WGVwLERCNzc3YU5jYW5yYCtWVTJSS0JSY2g1ZCZPJzpnJ1BqPT03b1RbLnQvZXQ5b1RNWG00MWEjTTdrbTBgRjMsc3I8XVEsWGAwQEc7PVZMI1tIKm1rZjJwVU9sdUgqLilzaTJOXHVVUTBWRyokREtRNTZwRUgpQzItIidzPyU7TSxuc1ZkKU1RT1RoVCNuLVFLczVmKlFnRFhKZERYLik1KU8yO2RRUktNVlhOMXBtXmYrIU8nV2pmIS0kL04pNUNocSlJLj0lYl0pT1FaM200RTEudFBFZHFbQDlIUF9MdXJyYkg2WnRcQVtfSHBlPnBeJlNeWi9rLHRFTV9EdEllQEJcJyxtNllBT3RIQG1dPEQhQypSMyJTOFROTV9XZ11iSzNZMkYlXms1Y1FUTGVZJzteNSQsQEMqblVpRSssazVibiM+KUxeUSRHQnEoUnNfU0drXkUoSzRvYENYcyZGVDQwVlpQZmRBQjpeX10tYzNKJ14ociVsPzE+ZDI9aTdoZ3EsJSpEYFw0WDpSU1hQQC5MKE5TSFE9QXJSI3Bxaj87RztGOFM9M1RCL1BwTDMlP1dOSldtJiZDQypyO1ZwP3MrMTxUTm0oaTcxIjZjVEZbRDROTyZJa2g3aidCYWNLPTdBXC8vL1NvKlkiNEREIkw7aj80a2NdLS4iPiNALFtGIV5FKGhKZFFXbjNIP1lbI107JmVeMzdra2EqcktAMThYSCJFRlBKQlMqOTFMUC5BQE1pM1NNXGA/S1sibC0mSmhCVzMsQF0qJylHKUckYTAoYlctX0NPWFBOZWc/azJuKDxRcFguP049Q0w2WiJSPnQoYE9ZIkpRVEs8QWNbQVxORWIkXyVBRiczNFc3UWltZyJKbFBJLSFIYGZqJDlpRHRKcEFqW05uRT9AUCFSTTdDMyN1QWNfTTkwSkpBVTEoJFhiYlM+PypLYlJjUDAtSFtGVm9VPms7bjg/TTdSIzcuUmdRI21mPkRkJWlCOFguKjJEXD1eX1wpdUpzMVojUDhUWnR0LGYqb1dyJFdeXyZaKztRZVRITztrcD04Lig7JXRRWj9bP2w7TypbIiZjKGtGNjE6ajBsVHAxM0dNM3M3OUMlU2pKSktabGNwU0xWYzlTQGlxWi84IWdONFUwXixJXSpHNmNOLz1VXGxwZDQkMGVQPGovZikhPE1ERVM9TFxSRlxzL2AlXm5samMxTktpZVAnbGIvckRBRUApYTNfNihlRFozV09HMXNpSW1qSlhHZGFRKktccUFvSTAvLV11Si09a2pXVFpDWnQnT15WUG0xSkwoYWBnZ1dOUWtrdWFJOGleO29UbTBjdE5KI1k6QiFTLTZnIyI8TT1UNi9cVi87TTYhckpRIVpHQF1zaz0rdFRKLzwnZ0E0YkJicnFeSktRNDNWLFJwRllPbmZzWSs4IV4iKVM/TTYyTkpJP11rbWAtNCxsSzBPJDBROCNGbV46LjluaGMxVipeOTA8ITpBZmNWLjlPMU4xTFtUMSlIME5TTU0wYDguREg8OTtPbjBQMUwuRSMtTU4vZEY1OiUpPXVuVG9ILURoNkFkV2xdWDsoTy9NM1MoXFE0KjE1b3FbSCdPYCkyM1pBc1E8MDdDYV5FOCk2MDRmb0wpTU04czZVQ1smdUs8LW1lLFonbyxnOjtsY08tc1VKPmo/JGFkc2dTcTtFU1cnQCNHOUEwPmtFNi9AW0lhbFxfJFlNYEdmZ0ZgT0JQJy8mJCRYW1RcR00nOzk2bVNwRF1MMzhkPl00aklUUWZpckhmcmhTRDlzMjwqYmhwQUUsZm8lNCJ1XV4oJFpHbXJUPDBrOmtUJG4xLDJMblBraVVlLTpZcVh1VShOTzspbCtHM1tsNW40als6OGRIQDVYbUxrOTszaD44QkE8LEJDTlRxNzBGa2BSLmBHIVYoMks4V24yVTNdaSF0T2s6RHNwPGdwbzpHYV4/JWUtQk9UXj1JJ185W0VyLDg1ITJqUiRqWGNfOUIqQC8kY0hCQyJGOE1jQDxUbF4zOiErLllBakJ1bWhjI1RXI08mSEJIMkVwXWktXCQ/X1lvV1MmUzhQaylnL15MblRGM3FLXVBRYWljMkooUERTc1pcNGMxKC9zJEVSJU9oKT4wRitwM2NwKTkobFtrKiFLOWVRJidLVz5Ocn4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA0OTYgMDAwMDAgbiAKMDAwMDAwMDY3MCAwMDAwMCBuIAowMDAwMDAwODY2IDAwMDAwIG4gCjAwMDAwMDEwOTEgMDAwMDAgbiAKMDAwMDAwMTI2NiAwMDAwMCBuIAowMDAwMDAxNDU1IDAwMDAwIG4gCjAwMDAwMDE2NzUgMDAwMDAgbiAKMDAwMDAwMTc0NSAwMDAwMCBuIAowMDAwMDAyMTAzIDAwMDAwIG4gCjAwMDAwMDIxNzAgMDAwMDAgbiAKMDAwMDAwNDQ5MyAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxmYmY4NDM4NWZmMjNjNTViNzNlYmViNTRkYmNlZTQyMz48ZmJmODQzODVmZjIzYzU1YjczZWJlYjU0ZGJjZWU0MjM+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDEyIDAgUgovUm9vdCAxMSAwIFIKL1NpemUgMTYKPj4Kc3RhcnR4cmVmCjcwNDkKJSVFT0YK';
 $('chatCredits').onclick=()=>{
  show($('credits'));
  const note=$('chatHow');
@@ -13998,6 +14104,8 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();readLawLink();initChat();readCreditsLink();
+fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
+linkDialog('#about-this-guide',$('credits'));
+linkDialog('#help',$('helpGuide'));
 </script>
 </body></html>

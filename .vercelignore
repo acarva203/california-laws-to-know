@@ -1,9 +1,11 @@
 /*
 !/vercel.json
 !/build.py
+!/help.pdf
 !/src
 /src/*
 !/src/index.html
+!/src/help.html
 !/src/404.html
 !/src/app.js
 !/src/search.js

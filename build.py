@@ -1,5 +1,6 @@
 """Make a self-contained static directory using only Python's standard library."""
 import argparse
+from base64 import b64encode
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -9,20 +10,23 @@ root = Path(__file__).resolve().parent
 def read(name):
     return (root / 'src' / name).read_text(encoding='utf-8')
 
-html = read('index.html')
+help_pdf = (root / 'help.pdf').read_bytes()
+html = read('index.html').replace('<!--HELP-->', read('help.html'))
 for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.js'),('ASSISTANT','assistant.js'),('REPORTING','coverage.js'),('APP','app.js'),('DATA','data.json'),('COVERAGE','coverage.json')]:
     value = read(name)
     if key in ('DATA','COVERAGE'):
         value = value.replace('<', '\\u003c')
     html = html.replace('/*' + key + '*/', value)
 
+html = html.replace('/*PRINTABLE_HELP*/', b64encode(help_pdf).decode('ascii'))
 destination = root
 if options.vercel:
     destination = root / 'dist'
     destination.mkdir(exist_ok=True)
-    if any(p.name not in {'index.html', '404.html'} for p in destination.iterdir()):
+    if any(p.name not in {'index.html', '404.html', 'help.pdf'} for p in destination.iterdir()):
         raise SystemExit('Unexpected files in dist/. Use an empty output directory for deployment.')
     (destination / '404.html').write_text(read('404.html'), encoding='utf-8')
+    (destination / 'help.pdf').write_bytes(help_pdf)
 out = destination / 'index.html'
 out.write_text(html,encoding='utf-8')
 print('HTML',out.stat().st_size)
