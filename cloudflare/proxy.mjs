@@ -45,7 +45,9 @@ export async function serve(request, files, fetchOrigin = fetch, timeoutMs = 100
   const upstream = new URL(origin);
   upstream.pathname = incoming.pathname;
   upstream.search = incoming.search;
-  const headers = new Headers();
+  // Public routing marker for Vercel's redirect rule. Set it here, independent
+  // of visitor headers. It grants no access to private data or deployments.
+  const headers = new Headers({'X-Guide-Origin':'cloudflare'});
   for (const name of requestHeaders) {
     if (request.headers.has(name)) headers.set(name,request.headers.get(name));
   }

@@ -43,6 +43,7 @@ const healthy = async (url,options) => {
   calls++;
   assert.equal(url,vercel+'//other.example/guide?x=123');
   assert.equal(options.redirect,'manual');
+  assert.equal(options.headers.get('X-Guide-Origin'),'cloudflare');
   assert.equal(options.headers.get('Accept'),'text/html');
   assert.equal(options.headers.get('If-None-Match'),'"etag"');
   for (const name of ['Authorization','Cookie','X-Forwarded-Host','Referer']) assert.ok(!options.headers.has(name));
@@ -50,7 +51,7 @@ const healthy = async (url,options) => {
 };
 const good=await check('//other.example/guide?x=123',healthy,{headers:{
   'Accept':'text/html','If-None-Match':'"etag"','Authorization':'Bearer ignored','Cookie':'test=1',
-  'X-Forwarded-Host':'third.example','Referer':'https://third.example/',
+  'X-Forwarded-Host':'third.example','Referer':'https://third.example/','X-Guide-Origin':'visitor',
 }});
 assert.equal(good.status,200);
 assert.equal(good.headers.get('X-Content-Type-Options'),'nosniff');
@@ -70,6 +71,11 @@ const head=await check('/',fail(504),{method:'HEAD'});
 assert.equal(head.status,504);
 assert.equal(head.body,null);
 const redirect = location => async()=>new Response(null,{status:308,headers:{Location:location}});
+const fromPublicSite=await check('/laws.html',redirect('https://guide.california-laws-to-know.workers.dev/laws.html'));
+assert.equal(fromPublicSite.status,200);
+assert.equal(fromPublicSite.headers.get('Location'),null);
+assert.equal(fromPublicSite.headers.get('X-Guide-Recovery'),'laws.html');
+assert.equal((await check('/',redirect('https://guide.california-laws-to-know.workers.dev/'))).status,502);
 const canonical=await check('/index.html',redirect(vercel+'/?tab=a#law'));
 assert.equal(canonical.headers.get('Location'),base+'/?tab=a#law');
 assert.equal((await check('/',redirect('//third.example/'))).status,502);
