@@ -12,6 +12,17 @@
   },
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        { "type": "host", "value": "california-laws-to-know.vercel.app" }
+      ],
+      "missing": [
+        { "type": "header", "key": "x-guide-origin", "value": "cloudflare" }
+      ],
+      "destination": "https://guide.california-laws-to-know.workers.dev/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         { "type": "host", "value": "california-laws-to-know.vercel.app" }

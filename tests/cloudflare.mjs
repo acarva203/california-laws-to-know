@@ -6,12 +6,15 @@ import {serve} from '../cloudflare/proxy.mjs';
 const base = 'https://guide.example';
 const vercel = 'https://california-laws-to-know.vercel.app';
 const publicGuide = 'https://guide.california-laws-to-know.workers.dev';
-const [legacy] = JSON.parse(readFileSync('vercel.json','utf8')).redirects;
-assert.equal(legacy.source,'/:path*');
-assert.equal(legacy.destination,publicGuide+'/:path*');
-assert.equal(legacy.permanent,true);
-assert.deepEqual(legacy.has,[{type:'host',value:new URL(vercel).hostname}]);
-assert.deepEqual(legacy.missing,[{type:'header',key:'x-guide-origin',value:'cloudflare'}]);
+const redirects = JSON.parse(readFileSync('vercel.json','utf8')).redirects;
+// A bill URL such as /#law/2025-AB435 sends only "/" to Vercel.
+assert.deepEqual(redirects.map(rule=>rule.source),['/','/:path*']);
+for (const rule of redirects) {
+  assert.equal(rule.destination,publicGuide+rule.source);
+  assert.equal(rule.permanent,true);
+  assert.deepEqual(rule.has,[{type:'host',value:new URL(vercel).hostname}]);
+  assert.deepEqual(rule.missing,[{type:'header',key:'x-guide-origin',value:'cloudflare'}]);
+}
 const files = new Map(['404.html','500.html','502.html','503.html','504.html','offline.html',
   'law-not-found.html','laws.html','help.pdf'].map(name=>['/'+name,readFileSync('dist/'+name)]));
 const check = (path,fetcher,options={},ms=500) => serve(new Request(base+path,options),files,fetcher,ms);
@@ -23,7 +26,7 @@ for (const method of ['GET','HEAD']) {
   const response = await check('/laws.html?source=old',async (url,options) => {
     assert.equal(url,vercel+'/laws.html?source=old');
     assert.equal(options.method,method);
-    const [skip] = legacy.missing;
+    const [skip] = redirects[1].missing;
     assert.equal(options.headers.get(skip.key),skip.value);
     return new Response(null,{status:200});
   },{method});
