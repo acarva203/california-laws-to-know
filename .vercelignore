@@ -7,6 +7,16 @@
 !/src/index.html
 !/src/help.html
 !/src/404.html
+!/src/500.html
+!/src/502.html
+!/src/503.html
+!/src/504.html
+!/src/law-not-found.html
+!/src/offline.html
+!/src/standalone.html
+!/src/laws.html
+!/src/laws.css
+!/src/recovery-worker.js
 !/src/california.svg
 !/src/favicon.svg
 !/src/audience-icons.json

@@ -10,6 +10,8 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 Choose [Help](https://california-laws-to-know.vercel.app/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://california-laws-to-know.vercel.app/help.pdf) covers the same steps, including how to read dates and check sources.
 
+The [text version](https://california-laws-to-know.vercel.app/laws.html) groups every entry by topic. It works without JavaScript. Use your browser’s Find command for a keyword or bill number. The same source records supply both versions.
+
 [Download the project ZIP](https://github.com/acarva203/california-laws-to-know/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. The guide works offline without installation. Choose one of 15 audiences under **Who’s affected?** or ask a question in English. On a phone, **All groups** shows the full set. A record can be useful to more than one group.
 
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
@@ -158,7 +160,7 @@ The integration and assistant UI tests simulate the runtime and avoid downloadin
 
 Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates [California Laws to Know](https://california-laws-to-know.vercel.app/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
-Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes the directory, the printable Help guide and a custom 404 page. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
+Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes both directories, the Help PDF, the recovery pages and their service worker. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
 After editing the site, run `python3 build.py` and commit the rebuilt `index.html` alongside the source changes to keep the offline copy in sync. To check the production files locally, run the following before pushing.
 

@@ -1,0 +1,16 @@
+.reader { padding: 34px 0; overflow-wrap: anywhere }
+.reader .note { font-size: .9rem; color: var(--secondary); max-width: 78ch }
+.reader .actions { margin-top: 18px }
+nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr)); gap: 2px 16px; margin: 24px 0 }
+nav a { padding: 7px 0 }
+section { padding: 22px 0; border-top: 2px solid var(--gold) }
+h2 { font-size: 1.5rem; margin-bottom: 12px }
+article { padding: 17px 0; border-top: 1px solid var(--line) }
+h3 { font-size: 1.1rem; max-width: 70ch }
+article p { margin: 7px 0; max-width: 81ch }
+article a, section > a { font-size: .9rem }
+article:target, section:target h2 { border-left: 3px solid var(--blue); padding-left: 12px }
+@media print {
+  header > a:not(#brand), .reader .actions, nav, section > a { display: none }
+  article { break-inside: avoid }
+}

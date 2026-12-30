@@ -1,6 +1,8 @@
 """Make a self-contained static directory using only Python's standard library."""
 import argparse
 from base64 import b64encode
+from hashlib import sha256
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -19,6 +21,49 @@ def page(name):
     return (read(name).replace('<!--STATE_MARK-->', read('california.svg').strip())
             .replace('/*PALETTE*/', read('palette.css'))
             .replace('/*FAVICON*/', favicon))
+
+def text_directory(data):
+    """A script-free copy built from the same records, including source years."""
+    topics, sections = [], []
+    groups = {key: [] for key in data['topics']}
+    for record in data['records']:
+        groups[record['topic']].append(record)
+    for key, topic in sorted(data['topics'].items(), key=lambda pair: pair[1]):
+        name = escape(topic)
+        anchor = 'topic-' + escape(key)
+        records = groups[key]
+        topics.append(f'<a href="#{anchor}">{name} ({len(records)})</a>')
+        sections.append(f'<section id="{anchor}"><h2>{name}</h2>')
+        for r in sorted(records, key=lambda record: record['title'].casefold()):
+            title, bill = escape(r['title']), escape(r['bill'])
+            kind = {'law': 'New law', 'rate': 'Wage rate', 'provision': 'Earlier law'}[r['kind']]
+            sections.append(
+                f'<article id="{escape(r["id"])}"><h3>{bill} · {title}</h3>'
+                f'<p class="note">{kind} · {r["year"]}</p><p>{escape(r["summary"])}</p>'
+                f'<a href="{escape(r["url"])}">Official source for {bill}</a></article>')
+        sections.append('<a href="#top">Back to topics</a></section>')
+    return (read('laws.html').replace('<!--COUNT-->', f'{len(data["records"]):,}')
+            .replace('<!--TOPICS-->', '\n'.join(topics)).replace('<!--ENTRIES-->', '\n'.join(sections)))
+
+def recovery_files(data):
+    shell = page('standalone.html')
+    titles = {'404.html': '404 · Page not found', '500.html': 'Directory error',
+              '502.html': 'Connection error', '503.html': 'Temporarily unavailable',
+              '504.html': 'Request timed out', 'offline.html': 'Connection problem',
+              'law-not-found.html': 'Law not found', 'laws.html': 'All changes by topic'}
+    files = {'help.pdf': help_pdf}
+    for name, title in titles.items():
+        reader = name == 'laws.html'
+        files[name] = (shell.replace('<!--TITLE-->', title)
+                       .replace('<!--LAYOUT-->', 'reader' if reader else 'notice')
+                       .replace('/*READER_CSS*/', read('laws.css') if reader else '')
+                       .replace('<!--CONTENT-->', text_directory(data) if reader else read(name))).encode('utf-8')
+    # Update cached fallbacks when the text, artwork or recovery logic changes.
+    worker = read('recovery-worker.js')
+    version = sha256(worker.encode() + b''.join(files.values())).hexdigest()[:16]
+    files['recovery-worker.js'] = (worker.replace('/*REVISION*/', version)
+                                  .replace('/*FILES*/', json.dumps(['/' + key for key in files]))).encode('utf-8')
+    return files
 
 help_pdf = (root / 'help.pdf').read_bytes()
 directory = json.loads(read('data.json'))
@@ -47,10 +92,11 @@ destination = root
 if options.vercel:
     destination = root / 'dist'
     destination.mkdir(exist_ok=True)
-    if any(p.name not in {'index.html', '404.html', 'help.pdf'} for p in destination.iterdir()):
+    public = recovery_files(directory)
+    if any(p.name != 'index.html' and p.name not in public for p in destination.iterdir()):
         raise SystemExit('Unexpected files in dist/. Use an empty output directory for deployment.')
-    (destination / '404.html').write_text(page('404.html'), encoding='utf-8')
-    (destination / 'help.pdf').write_bytes(help_pdf)
+    for name, content in public.items():
+        (destination / name).write_bytes(content)
 out = destination / 'index.html'
 out.write_text(html,encoding='utf-8')
 print('HTML',out.stat().st_size)
