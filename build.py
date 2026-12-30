@@ -10,8 +10,14 @@ root = Path(__file__).resolve().parent
 def read(name):
     return (root / 'src' / name).read_text(encoding='utf-8')
 
+def page(name):
+    # Keep both icons available offline without starting a server.
+    favicon = b64encode((root / 'src/favicon.svg').read_bytes()).decode('ascii')
+    return (read(name).replace('<!--STATE_MARK-->', read('california.svg').strip())
+            .replace('/*FAVICON*/', favicon))
+
 help_pdf = (root / 'help.pdf').read_bytes()
-html = read('index.html').replace('<!--HELP-->', read('help.html'))
+html = page('index.html').replace('<!--HELP-->', read('help.html'))
 for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.js'),('ASSISTANT','assistant.js'),('REPORTING','coverage.js'),('APP','app.js'),('DATA','data.json'),('COVERAGE','coverage.json')]:
     value = read(name)
     if key in ('DATA','COVERAGE'):
@@ -25,7 +31,7 @@ if options.vercel:
     destination.mkdir(exist_ok=True)
     if any(p.name not in {'index.html', '404.html', 'help.pdf'} for p in destination.iterdir()):
         raise SystemExit('Unexpected files in dist/. Use an empty output directory for deployment.')
-    (destination / '404.html').write_text(read('404.html'), encoding='utf-8')
+    (destination / '404.html').write_text(page('404.html'), encoding='utf-8')
     (destination / 'help.pdf').write_bytes(help_pdf)
 out = destination / 'index.html'
 out.write_text(html,encoding='utf-8')

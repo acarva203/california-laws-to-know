@@ -29,8 +29,16 @@ header, header nav, #ask, .line, .tools, .resultTitle, .controls, .meta, #applie
 #pages, footer .wrap, .dialogHead, .detailActions, .modelActions { display: flex; align-items: center }
 header, .line, .tools, footer .wrap, .dialogHead { justify-content: space-between }
 header { padding: 38px 0 8px; align-items: flex-start; gap: 16px }
+.identity {
+  --mark-size: 63px;
+  --mark-width: calc(.875 * var(--mark-size));
+  --mark-gap: 15px;
+  position: relative;
+  padding-left: calc(var(--mark-width) + var(--mark-gap));
+}
 h1 { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1.12 }
 #brand { text-decoration: none }
+#brand svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: var(--mark-width); height: var(--mark-size) }
 header p { margin-top: 6px; font-size: 1rem }
 header nav { gap: 24px; font-size: .875rem; flex-wrap: wrap }
 header nav a { line-height: 36px }
@@ -115,15 +123,16 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 [data-save][aria-pressed=true] svg { fill: #000 }
 .empty { padding-block: 40px }
 .empty p { margin: 6px 0 16px; max-width: 65ch }
-#pages { justify-content: center; gap: 7px; padding: 24px 0 40px; font-size: .94rem; font-variant-numeric: tabular-nums; flex-wrap: wrap }
-#pages:empty { display: none }
+#pages { justify-content: center; gap: 7px; padding: 24px 0 44px; font-size: .94rem; font-variant-numeric: tabular-nums; flex-wrap: wrap }
+#pages:empty { padding: 14px 0 }
 #pages .range { width: 100%; text-align: center; font-size: .875rem; margin-bottom: 4px }
 .page { display: grid; place-items: center; width: 36px; height: 36px }
 footer p { width: 100%; font-size: .875rem; margin-bottom: 5px }
 footer a { line-height: 36px }
 .inlineLink { text-decoration: underline; min-height: 25px }
 #creditSources { text-align: left; white-space: normal; margin-top: 6px; font-size: .94rem }
-footer .wrap { padding: 15px 0 28px; font-size: .82rem; border-top: 1px solid; flex-wrap: wrap; gap: 6px }
+footer .wrap { position: relative; padding: 26px 0 28px; font-size: .82rem; border-top: 1px solid; flex-wrap: wrap; gap: 6px }
+footer .wrap > svg { position: absolute; top: -1px; left: 50%; transform: translate(-50%, -50%); height: 27px; padding: 0 13px; background: #fff }
 
 /* Details, scope and search preferences */
 dialog { padding: 0; color: #000; background: #fff; border: 1px solid; width: min(660px, 100% - 32px); max-width: none; max-height: 90dvh; overscroll-behavior: contain; scroll-padding-top: 85px }
@@ -213,11 +222,24 @@ progress { width: 100%; display: block }
   .record { grid-template-columns: 158px 1fr }
   header nav { gap: 18px }
 }
+@media (min-width: 741px) and (max-width: 915px) {
+  .identity { --mark-size: 47px; --mark-gap: 12px }
+  h1 { font-size: 1.88rem }
+  header nav { gap: 0 14px }
+  header p { font-size: .92rem }
+}
+@media (min-width: 741px) and (max-width: 779px) {
+  .identity { --mark-size: 44px; --mark-gap: 10px }
+  h1 { font-size: 1.75rem }
+  header { gap: 8px }
+  header nav { font-size: .81rem; gap: 0 13px }
+}
 @media (max-width: 740px) {
   .wrap { width: calc(100% - 36px) }
   header { padding: 24px 0 0; display: block }
+  .identity { --mark-size: 51px; --mark-gap: 12px }
   h1 { font-size: clamp(1.5rem, 7.5vw, 1.875rem) }
-  header p { margin-top: 4px; font-size: .9375rem }
+  header p { margin-top: 4px; font-size: .9rem }
   header nav { margin-top: 8px; gap: 0 16px }
   #q { padding-inline: 10px; height: 44px }
   #q::placeholder { font-size: .91rem }
@@ -241,7 +263,7 @@ progress { width: 100%; display: block }
   .record h3 { font-size: 1.08rem; padding-right: 14px; margin-top: 6px }
   .record p { font-size: .925rem }
   .mark { top: 7px }
-  #pages { gap: 2px; padding: 20px 0 30px }
+  #pages { gap: 2px; padding-top: 20px }
   .page { width: 32px }
   footer .wrap { row-gap: 3px }
   footer span { width: 100% }
@@ -270,14 +292,27 @@ progress { width: 100%; display: block }
   .controls { justify-content: space-between; gap: 0 7px }
   .select { flex-shrink: 1; min-width: 0 }
 }
+@media (max-width: 449px) {
+  .identity { --mark-size: 47px; --mark-gap: 10px; --label-width: calc(100vw - 40px - var(--mark-gap) - var(--mark-width)) }
+  h1 { font-size: clamp(1.25rem, var(--label-width) / 11, 1.875rem) }
+  header p { font-size: clamp(.78rem, var(--label-width) / 20.2, .94rem) }
+}
+@media (max-width: 369px) {
+  .identity { --mark-size: 38px; --mark-gap: 9px; --label-width: calc(100vw - 32px - var(--mark-gap) - var(--mark-width)) }
+  header p { font-size: .78rem }
+}
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 28px) }
   header nav, .controls, .searchBar .line { font-size: .81rem }
-  header p { font-size: .84rem }
   .page { width: 28px }
   .audBtn { font-size: .85rem }
   .record .meta { gap: 2px 5px }
   .meta span+span::before { margin-right: 5px }
   .detailActions .primary, .detailActions .light { padding-inline: 9px }
   .detailActions .action { font-size: .81rem }
+}
+@media (max-width: 336px) {
+  .identity { --mark-size: 30px }
+  #brand svg { top: .52em }
+  header p { margin: 11px 0 0 calc(-1 * (var(--mark-width) + var(--mark-gap))); font-size: .84rem }
 }

@@ -12,13 +12,25 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  };
  const txt=async s=>(await page.locator(s).first().innerText()).trim();
  assert.equal(await txt('#brand'),'California Laws to Know');
+ assert.equal(await page.getByRole('link',{name:'California Laws to Know',exact:true}).count(),1);
+ const favicon=await page.getAttribute('link[rel="icon"]','href');
+ assert.match(favicon,/^data:image\/svg\+xml;base64,/);
+ assert(await page.evaluate(async url=>{
+  const image=new Image();image.src=url;await image.decode();return image.naturalWidth>0;
+ },favicon));
+ const mark=page.locator('#brand svg[aria-hidden=true]');
+ const footerMark=page.locator('footer svg[aria-hidden=true]');
+ assert.equal(await mark.locator('path').getAttribute('d'),await footerMark.locator('path').getAttribute('d'));
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
  const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
- for (let w of [1370,390,320,360,414,740,745,768,820,840,960,1024,1120,1121,1150,1190,1250,1500,1900]){
+ for (let w of [1370,390,320,336,337,360,370,414,449,450,740,745,768,780,820,840,915,916,960,1024,1120,1121,1150,1190,1250,1500,1900]){
   await page.setViewportSize({width:w,height:w<600?860:975});
   const widths=await page.evaluate(()=>[document.documentElement.scrollWidth,getComputedStyle(document.querySelector('#groups')).height,document.querySelector('.record')?.getBoundingClientRect().top]);
   console.log(w, widths);
   assert(widths[0]<=w);assert(await page.evaluate(()=>document.querySelector('#groups').scrollWidth<=document.querySelector('#groups').clientWidth));
+  const logo=await mark.boundingBox(),title=await page.locator('h1').boundingBox(),footer=await footerMark.boundingBox();
+  assert(logo.width>20 && logo.x+logo.width<=title.x && Math.abs(footer.x+footer.width/2-w/2)<1,w);
+  assert(await page.locator('h1').evaluate(h=>h.clientHeight<1.5*parseFloat(getComputedStyle(h).lineHeight)),w);
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
@@ -184,6 +196,8 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   assert.match(await txt('#detailTitle'),/booster seat/i);
   const bad=await page.goto(new URL('missing-page',root).href);
   assert.equal(bad.status(),404);
+  assert.equal(await page.getAttribute('link[rel="icon"]','href'),favicon);
+  assert(await page.locator('header a svg').isVisible());
   await page.click('a.search');await page.waitForSelector('#q');
   assert(await page.locator('#q').evaluate(el=>document.activeElement===el));
   for(const name of ['src/data.json','training/benchmark.html','summaries/reviewed.jsonl','audit-2026.csv','build.py']){
