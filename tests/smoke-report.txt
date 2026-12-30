@@ -1,0 +1,8 @@
+December 29, 2026 · Gemma 4 E2B IT · LiteRT-LM v0.21.0 · fresh Chrome on Apple M3 · 3 fixed short records
+GPU apple metal-3 FP16 true
+supported_lora_ranks: vector of 0 elements: []
+loaded (s) 1027.895600000009
+Do I need a booster for my eight year old? expected 1 predicted 1 ms 5509
+Can my HOA prevent me from putting in an AC unit? expected 2 predicted 2 ms 250
+What are my rights in a Texas DUI? expected -1 predicted -1 ms 223
+What will the state hourly pay floor be? expected 0 predicted 0 ms 220
