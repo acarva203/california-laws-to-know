@@ -1,0 +1,61 @@
+name: Deploy guide to Cloudflare
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-guide-production
+  queue: max
+
+jobs:
+  deploy:
+    if: github.repository == 'acarva203/california-laws-to-know' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: cloudflare-production
+      url: https://guide.california-laws-to-know.workers.dev/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build and test the directory and backup pages
+        run: |
+          python3 build.py --vercel
+          node tests/check.cjs
+          node tests/cloudflare.mjs
+      - name: Install the locked Wrangler CLI
+        run: npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
+      - name: Publish the guide Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "::error::Cloudflare deployment credentials are missing from cloudflare-production."
+            exit 1
+          }
+          cloudflare/node_modules/.bin/wrangler deploy --name guide --message "GitHub main $GITHUB_SHA"
+      - name: Verify the public recovery page
+        run: |
+          for attempt in {1..8}; do
+            code=$(curl -sS --max-time 12 -D "$RUNNER_TEMP/headers" -o "$RUNNER_TEMP/page" -w '%{http_code}' \
+              "https://guide.california-laws-to-know.workers.dev/unknown/$GITHUB_SHA") || code=000
+            if [[ "$code" == 404 ]] && grep -iq '^x-guide-recovery: 404.html' "$RUNNER_TEMP/headers" &&
+              cmp -s dist/404.html "$RUNNER_TEMP/page"; then
+              echo "The Worker returned the expected custom 404."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The public 404 did not match the deployed backup."
+          exit 1
