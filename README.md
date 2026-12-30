@@ -8,6 +8,8 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 [Open California Laws to Know](https://california-laws-to-know.vercel.app/) or [try a direct link to AB 435](https://california-laws-to-know.vercel.app/#law/2025-AB435).
 
+Choose [Help](https://california-laws-to-know.vercel.app/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://california-laws-to-know.vercel.app/help.pdf) covers the same steps, including how to read dates and check sources.
+
 [Download the project ZIP](https://github.com/acarva203/california-laws-to-know/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. The guide works offline without installation. Choose one of 15 audiences under **Who’s affected?** or ask a question in English. On a phone, **All groups** shows the full set. A record can be useful to more than one group.
 
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
@@ -94,7 +96,7 @@ Use a WebGPU-capable browser on HTTPS or localhost. For local testing run this f
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [the guide](http://127.0.0.1:8765/) or [the model comparison page](http://127.0.0.1:8765/training/benchmark.html). Press Ctrl+C to stop the server. For a public static site only `index.html` is needed.
+Open [the guide](http://127.0.0.1:8765/) or [the model comparison page](http://127.0.0.1:8765/training/benchmark.html). Press Ctrl+C to stop the server. For a public static site, serve `help.pdf` next to `index.html`. The offline HTML includes its own copy of the PDF.
 
 When enabled, Gemma can also move one entry from the first six search matches to the top. It runs for best-match queries with at least two candidates, skipping explicit bill or chapter identifiers. Only an in-range letter changes the order. X, invalid output, cancellation and failure leave the original records available. Search and chat share one WebGPU engine.
 
@@ -120,11 +122,14 @@ python3 training/train.py --check
 
 `src/index.html` is a template. `build.py` inlines the scripts, CSS and data. The black-and-white layout uses system fonts. `data/featured.txt` and `data/earlier.txt` contain pipe-separated editorial fields for bill key, topic, audiences, title, summary and optional search terms. Review the rebuilt data and update counts in the page, tests and audit when making changes.
 
+Edit the web and print instructions in `src/help.html`. The `data-print-page` attribute groups topics by page for printing. With ReportLab 4 installed, run `python3 tools/build_help_pdf.py` and then `python3 build.py`. Check both pages and commit the updated `help.pdf` and `index.html`. The normal site build uses the checked-in PDF and only needs the Python standard library.
+
 Optional UI tests require Google Chrome and Playwright for Node. They write screenshots to the working directory.
 
 ```sh
 npm install --no-save playwright
 node tests/qa.cjs
+node tests/help.cjs
 node tests/integration.cjs
 node tests/assistant.cjs
 ```
@@ -135,17 +140,18 @@ The integration and assistant UI tests simulate the runtime and avoid downloadin
 
 Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates [California Laws to Know](https://california-laws-to-know.vercel.app/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
-Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build reads the checked-in files in `src/`. The two public files are the self-contained directory and a custom 404 page. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
+Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes the directory, the printable Help guide and a custom 404 page. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
 After editing the site, run `python3 build.py` and commit the rebuilt `index.html` alongside the source changes to keep the offline copy in sync. To check the production files locally, run the following before pushing.
 
 ```sh
 python3 build.py --vercel
 cmp index.html dist/index.html
+cmp help.pdf dist/help.pdf
 node tests/check.cjs
 ```
 
-Set `QA_URL` to the production origin when running `node tests/qa.cjs` to check the hosted guide. Without that variable, the test uses the local HTML file.
+Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node tests/help.cjs` to check the hosted guide. Without that variable, both tests use the local HTML file.
 
 ## Fine-tuning experiment
 
