@@ -5,11 +5,31 @@ import {serve} from '../cloudflare/proxy.mjs';
 
 const base = 'https://guide.example';
 const vercel = 'https://california-laws-to-know.vercel.app';
+const publicGuide = 'https://guide.california-laws-to-know.workers.dev';
+const [legacy] = JSON.parse(readFileSync('vercel.json','utf8')).redirects;
+assert.equal(legacy.source,'/:path*');
+assert.equal(legacy.destination,publicGuide+'/:path*');
+assert.equal(legacy.permanent,true);
+assert.deepEqual(legacy.has,[{type:'host',value:new URL(vercel).hostname}]);
+assert.deepEqual(legacy.missing,[{type:'header',key:'x-guide-origin',value:'cloudflare'}]);
 const files = new Map(['404.html','500.html','502.html','503.html','504.html','offline.html',
   'law-not-found.html','laws.html','help.pdf'].map(name=>['/'+name,readFileSync('dist/'+name)]));
 const check = (path,fetcher,options={},ms=500) => serve(new Request(base+path,options),files,fetcher,ms);
 const fail = status => async () => new Response('platform error', {status,headers:{'Retry-After':'90'}});
 const disconnected = async () => {throw Error('connection interrupted')};
+
+// The same Vercel host redirects visitors and supplies the Worker's upstream.
+for (const method of ['GET','HEAD']) {
+  const response = await check('/laws.html?source=old',async (url,options) => {
+    assert.equal(url,vercel+'/laws.html?source=old');
+    assert.equal(options.method,method);
+    const [skip] = legacy.missing;
+    assert.equal(options.headers.get(skip.key),skip.value);
+    return new Response(null,{status:200});
+  },{method});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('Location'),null);
+}
 
 for (const code of [404,500,502,503,504,507,520]) {
   const result = await check('/any-path?no=tracking',fail(code));
@@ -71,11 +91,11 @@ const head=await check('/',fail(504),{method:'HEAD'});
 assert.equal(head.status,504);
 assert.equal(head.body,null);
 const redirect = location => async()=>new Response(null,{status:308,headers:{Location:location}});
-const fromPublicSite=await check('/laws.html',redirect('https://guide.california-laws-to-know.workers.dev/laws.html'));
+const fromPublicSite=await check('/laws.html',redirect(publicGuide+'/laws.html'));
 assert.equal(fromPublicSite.status,200);
 assert.equal(fromPublicSite.headers.get('Location'),null);
 assert.equal(fromPublicSite.headers.get('X-Guide-Recovery'),'laws.html');
-assert.equal((await check('/',redirect('https://guide.california-laws-to-know.workers.dev/'))).status,502);
+assert.equal((await check('/',redirect(publicGuide+'/'))).status,502);
 const canonical=await check('/index.html',redirect(vercel+'/?tab=a#law'));
 assert.equal(canonical.headers.get('Location'),base+'/?tab=a#law');
 assert.equal((await check('/',redirect('//third.example/'))).status,502);

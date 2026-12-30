@@ -181,7 +181,9 @@ Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node 
 
 ### Cloudflare in front of Vercel
 
-Share [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The `guide` Worker forwards public GET and HEAD requests to the fixed Vercel origin. The live directory updates as soon as Vercel publishes it. Visitors who used the original address can still open it to find their saved laws. Browsers keep saved laws and offline files separate for each address.
+Share [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The old Vercel address redirects visitors to the same path on Cloudflare with HTTP 308. Shared links to individual laws still open the right entry. Browsers keep saved laws and offline files separate for each address, so saved lists from the old address do not transfer automatically.
+
+The `guide` Worker fetches public pages from the same Vercel host. It sets `X-Guide-Origin: cloudflare` on each upstream request. The redirect in `vercel.json` skips requests with this routing marker to avoid a loop. The marker conveys no privileges. If it changes, deploy support on both sides before removing the previous value.
 
 The Worker includes the error pages, text directory and PDF from its last deployment. A [missing URL](https://guide.california-laws-to-know.workers.dev/unknown/first-visit) returns the custom page with HTTP 404. For an upstream 500, 502, 503 or 504, the matching page keeps the original status. Other server errors use the 503 page with the original status. A connection failure returns 502 and a 10-second wait for response headers returns 504. Recovery responses have an `X-Guide-Recovery` header and are never cached by the HTTP cache.
 
@@ -206,14 +208,14 @@ The error pages and text directory share `src/standalone.html` and include their
 
 | Problem | What readers see |
 | --- | --- |
-| Missing URL | Vercel serves `404.html` with [HTTP status 404](https://vercel.com/docs/routing/custom-404-pages). The address bar keeps the original URL. |
+| Missing URL | Cloudflare serves the custom `404.html` with HTTP 404 and keeps the requested path. |
 | Broken law link | The directory checks the ID in `#law/…` in the browser and replaces an invalid link with `law-not-found.html`. |
 | JavaScript disabled | A link to the text directory appears in place of the interactive controls. |
 | Failed startup or uncaught directory error | The online guide opens `500.html`. The downloaded file shows recovery links in place. Handled errors such as a failed Gemma download stay in the app. |
 | Connection lost | After a successful visit and cache installation, a failed navigation shows `offline.html` and offers the saved text directory. |
 | Server outage | The installed service worker can serve `500.html`, `502.html`, `503.html` or `504.html`. Other 5xx responses share the temporary outage page. The HTTP status stays intact. |
 
-Use the [public guide](https://guide.california-laws-to-know.workers.dev/) for first-visit recovery. Opening Vercel directly bypasses Cloudflare. Vercel can show its own [platform error](https://vercel.com/docs/custom-error-pages) on a first visit. Offline access depends on browser support and available storage.
+Use the [public guide](https://guide.california-laws-to-know.workers.dev/) for first-visit recovery. When a visitor starts at the old address, Vercel must still be reachable to return the redirect. Offline access depends on browser support and available storage.
 
 The service worker tries the network first for same-origin page navigations. Its versioned cache contains only the text directory, public recovery pages and Help PDF. It excludes queries, saved selections, chat history and models. On updates it removes only earlier caches belonging to this directory.
 
