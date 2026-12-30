@@ -1,0 +1,238 @@
+'use strict';
+const $=id=>document.getElementById(id), all=(sel,root=document)=>[...root.querySelectorAll(sel)];
+const data=JSON.parse($('data').textContent), {audiences,records,topics}=data, byId=new Map(records.map(r=>[r.id,r]));
+const iconPaths={
+bookmark:'M6 21V4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z',
+x:'M5 5L19 19M5 19 19 5',
+down:'M6 9l6 6 6-6',
+left:'M15 5l-7 7 7 7',
+right:'M9 5l7 7-7 7',
+link:'M14 4h6v6m0-6L10 14M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5',
+};
+function ic(name,cl=''){return '<svg class="ico '+cl+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+iconPaths[name]+'"/></svg>'}
+const esc=v=>String(v).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const count=n=>n.toLocaleString('en-US');
+all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.icon)));
+$('saved').setAttribute('aria-label','View saved changes');
+$('sources').setAttribute('aria-label','Sources and scope');
+all('.select').forEach(h=>h.insertAdjacentHTML('beforeend','<span class="measure" aria-hidden="true"></span>'+ic('down')));
+Object.entries(topics).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>$('topic').add(new Option(v,k)));
+const setScope=(id,txt)=>'<button class="audBtn" data-aud="'+id+'" aria-pressed="false">'+esc(txt)+'</button>';
+$('groups').innerHTML=setScope('','Everyone')+Object.entries(audiences).map(([k,v])=>setScope(k,v)).join('');
+$('moreAud').textContent='All groups';
+$('moreAud').setAttribute('aria-expanded','false');
+// Keep the original storage key so existing bookmarks survive the rename.
+const search=buildSearch(data),per=12,storageKey='golden-state-guide-2027-saved-v1';
+let marks=new Set(),persist=true;
+try{marks=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]').filter(id=>byId.has(id)))}catch{persist=false}
+let state={q:'',aud:'',topic:'',kind:'',order:'',page:1,book:false},results=[], toastTimer, loadController, rankController, engine=null, size='', mode='off', selected=null;
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400)}
+function updateMarks(){
+ $('nSaved').textContent=marks.size;
+ all('[data-save]').forEach(b=>{
+  let saved=marks.has(b.dataset.save),r=byId.get(b.dataset.save);b.setAttribute('aria-pressed',saved);b.title=saved?'Remove from saved':'Save for later';b.setAttribute('aria-label',(saved?'Unsave ':'Save ')+r.bill+' '+r.title);
+  if(b.classList.contains('light'))b.innerHTML=ic('bookmark')+(saved?'Saved':'Save')
+ })
+}
+function save(id){
+ const active=marks.has(id);if(active)marks.delete(id);else marks.add(id);
+ try{localStorage.setItem(storageKey,JSON.stringify([...marks]))}catch{persist=false}
+ if(state.book)render();else updateMarks();
+ if(!$('detail').open)toast((active?'Removed from saved':'Saved')+(persist?'':' for this tab only'));
+}
+function show(d){$('toast').hidden=true;d.showModal();d.scrollTop=0;d.querySelector('[data-close]').focus({preventScroll:true})}
+function label(r){return r.kind==='law'?'New law':r.kind==='rate'?'Rate update':'Earlier law'}
+function meta(r){
+ return '<div class="meta"><span class="bill">'+esc(r.bill)+'</span><span class="subject">'+esc(topics[r.topic])+'</span><span class="mode">'+label(r)+(r.kind==='provision'?' · '+r.year:'')+'</span></div>'
+}
+const tabLink=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(txt)+'</a>';
+const reporting=JSON.parse($('reporting').textContent), coverage=buildCoverage(reporting);
+const linked=Object.values(reporting.entries), publishers=new Set(Object.values(reporting.sources).map(x=>x.publisher));
+const hasReporting=s=>s.type==='news'||s.type==='roundup';
+const coveredBy=test=>count(linked.filter(refs=>refs.some(x=>test(reporting.sources[x.ref]))).length);
+$('coverageCount').textContent=count(linked.length)+' of '+count(records.length)+' changes link to reporting, analysis or guides from '+publishers.size+' publishers. '+coveredBy(hasReporting)+' have news coverage, including '+coveredBy(s=>s.publisher==='CalMatters'&&hasReporting(s))+' with CalMatters reporting. Some stories cover several laws.';
+const shortName={
+ 'WilmerHale via Legal 500':'Legal 500','League of California Cities':'Cal Cities report','Environmental Science Associates':'ESA',
+ 'The San Joaquin Valley Sun':'San Joaquin Valley Sun',
+ 'The Source on Healthcare Price & Competition':'The Source','Government Technology':'GovTech','San Francisco Chronicle':'SF Chronicle','Los Angeles Times':'LA Times',
+ 'California Consortium for Independent Study':'CCIS guide','California State Association of Counties':'CSAC guide',
+ 'California School Boards Association':'CSBA guide','Academy of Managed Care Pharmacy':'AMCP guide',
+ 'Automobile Club of Southern California':'AAA guide','UC Berkeley Terner Center':'Terner Center',
+ 'Mortgage Professional America':'MPA','Courthouse News Service':'Courthouse News'
+};
+function coverageLine(r){
+ const {stories,resources,find}=coverage(r);
+ let links=[];
+ if(stories.length){
+  links=stories.slice(0,2).map(s=>{
+   const desc=s.info+' — '+s.title;
+   return '<a class="story" target="_blank" rel="noopener noreferrer" title="'+esc(desc)+'" aria-label="'+esc(desc)+'" href="'+esc(s.link)+'">'+esc(shortName[s.publisher]||s.publisher)+(s.earlier?(r.id==='2024-Prop35'?' (before vote)':' (proposal)'):'')+'</a>';
+  });
+  if(stories.length===1&&resources.length&&stories[0].publisher!=='CalMatters')links.push(tabLink(resources[0].url,resources[0].label));
+  if(stories.length>2)links.push('<button data-coverage="'+r.id+'" aria-label="See all '+stories.length+' sources for '+esc(r.bill)+'">'+(stories.length-2)+' more</button>');
+ }else{
+  links=resources.slice(0,2).map(t=>tabLink(t.url,t.label));
+  links.push(tabLink(find,'Find news'));
+ }
+ const label=!stories.length?'Bill info':stories.some(hasReporting)?'Coverage':stories.every(s=>s.type==='analysis')?'Analysis':(stories.length>1?'Guides':'Guide');
+ return '<div class="coverageLine"><span>'+label+'</span>'+links.join('')+'</div>';
+}
+function coverageDetail(r){
+ const {stories,resources,find}=coverage(r);
+ const items=stories.map(s=>'<li><div class="small">'+esc(s.info)+'</div>'+tabLink(s.link,s.title)+'</li>').join('');
+ const related=resources.map(t=>tabLink(t.url,t.label));
+ related.push(tabLink(find,'Find news'));
+ return '<section class="coverageDetail" aria-labelledby="coverageTitle"><h3 tabindex="-1" id="coverageTitle">Coverage and guides</h3>'+
+ (items?'<ul>'+items+'</ul>':'<p class="small">No article linked yet.</p>')+
+ (stories.some(s=>s.earlier)?'<p class="small">Earlier coverage may describe a draft. Check the official text for what passed.</p>':'')+
+ '<div class="resources small">'+related.join('')+'</div></section>';
+}
+function view(r,focusCoverage=false){
+ const detail=$('detail');const law=r.kind==='law';const money=r.kind==='rate';
+ let evidence=law?'Legislative Counsel’s digest':money?'State wage announcement':r.codes.length?'January provisions in the state code':'Legislative Counsel’s digest';
+ let cited=r.codes.slice(0,6).map(s=>{const [c,v]=s.split(' ');return tabLink('https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode='+c+'&sectionNum='+v+'.',c+' § '+v)}).join(' · ');
+ const when=law?'Effective January 1, 2027':money?'New rate on January 1, 2027':'January 1, 2027 provision';
+ const detailText=law?((r.direct?'The state code records this effective date.':'The chapter record and the regular state schedule give this date.')+' Individual requirements may start later.'):money?'Check local and industry rates for your workplace.':'The law took effect on '+r.effective+'. A specific rule or transition is tied to January 1, 2027. Check the text for conditions.';
+ const extra={
+ '2025-AB435':'Check all five points. The child sits all the way back, knees bend at the edge, the shoulder belt crosses the chest and shoulder away from the neck, the lap belt sits low against the thighs, and the child can stay that way for the whole trip.',
+ '2026-SB122':'See the '+tabLink('https://cdtfa.ca.gov/industry/retailers-and-purchasers-of-digital-products/','state guide to digital products')+' for examples and exemptions.',
+ '2026-AB2646':'The '+tabLink('https://www.dir.ca.gov/DIRNews/2026/2026-106.html','state wage announcement')+' explains which agricultural jobs qualify.',
+ '2026-AB1709':'The court status of online safety laws can change. This entry reflects the enacted text only.'
+ }[r.id];
+ detail.innerHTML='<div class="dialogHead">'+meta(r)+'<button data-close class="close" aria-label="Close">'+ic('x')+'</button></div><div class="inside prose">'+
+ '<h2 id="detailTitle">'+esc(r.title)+'</h2>'+
+ (r.plain?'<p>'+esc(r.summary)+'</p>':'<p class="small">From the Legislative Counsel’s digest</p><p>'+esc(r.summary)+'</p>')+(extra?'<p>'+extra+'</p>':'')+
+ '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button></div>'+
+ '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
+ (r.dates.length?'<p>Other dates mentioned in the digest include '+esc(r.dates.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'')+
+ '<p><b>'+esc(r.author)+'</b>'+(r.chapter?' · Chapter '+r.chapter+', Statutes of '+r.year:'')+'</p>'+
+ (r.title!==r.official?'<p>'+esc(r.official)+'</p>':'')+
+ '<p>'+r.groups.split('').map(k=>audiences[k]).join(' · ')+'</p></div>'+
+ coverageDetail(r)+
+ (cited?'<p class="small">Related code sections &nbsp; '+cited+'</p>':'')+
+ ((r.evidence===r.summary&&!r.context)?'':'<details><summary>'+evidence+' · excerpt</summary>'+(r.context?'<p class="small">Background at passage</p><p>'+esc(r.context)+'</p>':'')+
+ '<p class="evidence">'+esc(r.evidence)+'</p></details>')+'<p class="small" style="margin-top:22px">Check the official text for exceptions and later changes. This directory provides general information only.</p></div>';
+ updateMarks();show(detail);
+ if(focusCoverage){
+  const heading=$('coverageTitle');
+  heading.focus({preventScroll:true});
+  detail.scrollTop+=heading.getBoundingClientRect().top-detail.querySelector('.dialogHead').getBoundingClientRect().bottom-20;
+ }
+}
+function card(r){return '<article class="record">'+meta(r)+'<h3><button data-details="'+r.id+'">'+esc(r.title)+'</button></h3><p>'+(r.plain?'':'<span class="digestTag">Digest · </span>')+esc(r.summary)+'</p>'+coverageLine(r)+'<button class="mark" data-save="'+r.id+'">'+ic('bookmark')+'</button></article>'}
+function move(){if($('browse').getBoundingClientRect().top<0||$('browse').getBoundingClientRect().top>innerHeight*.45)$('browse').scrollIntoView({block:'start'})}
+function pageLink(p,txt,desc){return '<button class="page" data-page="'+p+'" aria-label="'+(desc||'Page '+p)+'"'+(state.page===p?' aria-current="page"':'')+'>'+txt+'</button>'}
+function paint(){
+ let pages=Math.ceil(results.length/per);state.page=Math.max(1,Math.min(state.page,pages));
+ const offset=(state.page-1)*per;
+ $('total').textContent=count(results.length);$('announcement').textContent=count(results.length)+' changes. Page '+state.page;
+ $('csv').disabled=results.length===0;
+ let emptyBook=state.book&&!marks.size;
+ $('list').innerHTML=results.length?results.slice(offset,offset+per).map(card).join(''):'<div class="empty"><h3>'+(emptyBook?'No saved changes yet':'No close matches')+'</h3><p>'+(emptyBook?'Use the bookmark on any entry to keep it here on this device.':'Try a broader topic or bill number. The directory covers California state law and selected January provisions.')+'</p><button class="primary" data-reset>'+(emptyBook?'Browse all changes':'Clear search and filters')+'</button></div>';
+ let buttons='';
+ if(pages>1){
+  if(state.page>1)buttons+=pageLink(state.page-1,ic('left'),'Previous page');
+  let last=0;
+  const from=Math.max(1,Math.min(pages-3,state.page-1));
+  for(let i=1;i<=pages;i++){
+   if(i!==1&&i!==pages&&(i<from||i>from+3))continue;
+   if(last&&i-last>1)buttons+='<span>…</span>';buttons+=pageLink(i,i);last=i;
+  }
+  if(state.page<pages)buttons+=pageLink(state.page+1,ic('right'),'Next page')
+ }
+ $('pages').innerHTML=buttons;updateMarks();
+}
+function hint(s){$('modelNote').textContent=s;$('modelNote').hidden=!s}
+function render(){
+ rankController?.abort();selected=null;hint('');
+ const {q,aud,topic,kind,order,book}=state;
+ all('.audBtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aud===aud));
+ $('saved').setAttribute('aria-pressed',book);$('saved').setAttribute('aria-label',book?'Show all changes':'View saved changes');
+ $('order').options[0].textContent=q?'Best match':'Featured';
+ for(const name of ['topic','kind','order']){
+  const s=$(name);s.value=state[name];s.parentElement.classList.toggle('sel',!!s.value);
+  s.parentElement.querySelector('.measure').textContent=s.selectedOptions[0].textContent;
+
+ }
+
+ $('rName').textContent=book?'Saved changes':q?'Search results':aud?audiences[aud]:kind?$('kind').selectedOptions[0].textContent:topic?topics[topic]:'All changes';
+ $('clear').hidden=!$('q').value;
+ let message=[q?'“'+esc(q)+'”':'',aud&&(q||book)?audiences[aud]:'',topic&&innerWidth<=740?topics[topic]:'',kind&&innerWidth<=740?$('kind').selectedOptions[0].textContent:'',book?'Saved on this device':''].filter(Boolean).join(' · ');
+ $('applied').hidden=!(message||topic||kind||aud||order);
+ $('applied').innerHTML=(message?'<span>'+message+'</span>':'')+'<button class="action" data-reset>Reset all</button>';
+ results=search(q,{aud,topic,kind,saved:book?marks:null});
+ if(order==='alpha')results.sort((a,b)=>a.title.localeCompare(b.title));
+ if(order==='number')results.sort((a,b)=>a.bill.localeCompare(b.bill,'en',{numeric:true})||b.year-a.year);
+ if(order==='chapter')results.sort((a,b)=>b.year-a.year||a.chapter-b.chapter);
+ paint();
+ if(!engine||!q||order||results.length<2||/\b(?:ab|sb|ch|chapter|assembly bill|senate bill)\s*\d/i.test(q))return;
+ const batch=results.slice(0,6),ctrl=rankController=new AbortController();
+ hint('Gemma 4 is checking the closest matches on your device…');
+ chooseLaw(engine,q,batch,ctrl.signal).then(index=>{
+  if(ctrl.signal.aborted)return;
+  if(index>=0){
+   selected=batch[index];results=[selected,...results.filter(r=>r!==selected)];
+   paint();hint('Gemma 4 picked '+selected.bill+' from '+batch.length+' local matches. Check the source for details.');
+  }else hint(index===-1?'Gemma did not find a close fit. Showing related results.':'Showing the original search results. Gemma returned no usable selection.')
+ }).catch(()=>{if(!ctrl.signal.aborted)hint('Gemma could not rank this search. The regular results are available below.')})
+}
+function change(next,scroll=false){state={...state,...next,page:1};render();if(scroll)move()}
+function reset(){ $('q').value='';change({q:'',aud:'',topic:'',kind:'',order:'',book:false}) }
+function ask(q){q=q.trim();$('q').value=q;change({q,order:''},true)}
+$('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+$('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)change({q:''})};
+$('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
+$('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
+$('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
+$('sources').onclick=$('scopeBottom').onclick=()=>show($('about'));
+$('settings').onclick=()=>show($('prefs'));
+$('saved').onclick=()=>{$('q').value='';change({q:'',aud:'',kind:'',topic:'',order:'',book:!state.book},true)};
+for(const id of ['order','kind','topic'])$(id).onchange=()=>change({[id]:$(id).value});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const d=el.dataset;
+ if('close' in d)el.closest('dialog').close();
+ if('reset' in d){reset();if(innerWidth<740)$('groups').scrollIntoView({block:'center'})}
+ if('aud' in d){change({aud:state.aud===d.aud?'':d.aud});if($('groups').classList.contains('all')&&innerWidth<=740)move()}
+ if(d.page){state.page=+d.page;paint();$('browse').focus({preventScroll:true});move()}
+ if(d.save)save(d.save);
+ if(d.details)view(byId.get(d.details));
+ if(d.coverage)view(byId.get(d.coverage),true);
+});
+all('dialog').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&e.target.getBoundingClientRect){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}}));
+$('csv').onclick=()=>{
+ const cell=v=>{let s=String(v);if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const lines=[['Record','Type','Effective date of law or rate','January 2027 entry','Summary or excerpt','Topic','Audiences','Chapter','Source year','Author or source','Official subject','Official link','Independent coverage','Bill trackers and indexes'],...results.map(r=>[r.bill,label(r),r.effective,r.title,r.summary,topics[r.topic],r.groups.split('').map(k=>audiences[k]).join(', '),r.chapter||'',r.year,r.author,r.official,r.url,
+  coverage(r).stories.map(s=>s.info+' — '+s.title+' '+s.link).join(' | '),
+  coverage(r).resources.map(s=>s.label+' '+s.url).join(' | ')])];
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
+ const a=document.createElement('a');a.href=url;a.download='california-laws-to-know-2027-'+results.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+function gpuUI(v,msg){
+ mode=v;$('aiForm').hidden=v!=='off';$('loading').hidden=v!=='loading';$('mStatus').textContent=msg;
+ $('sName').textContent=v==='ready'?'Gemma · '+size:v==='loading'?'Loading Gemma':'Search settings';
+ $('settings').classList.toggle('on',v!=='off');
+ $('enable').textContent=v==='ready'?'Turn off Gemma':v==='loading'?'Cancel loading':'Enable Gemma';
+}
+$('size').onchange=()=>{$('fileRow').hidden=$('size').value!=='local';$('remember').hidden=$('size').value==='local'};
+$('enable').onclick=async()=>{
+ if(mode==='loading'){loadController.abort();gpuUI('off','Loading cancelled. Offline search is active.');return}
+ if(engine){rankController?.abort();const prior=engine;engine=null;gpuUI('off','Offline search is active.');render();try{await prior.close()}catch{}return}
+ let file=$('size').value==='local'?$('file').files[0]:null;
+ if($('size').value==='local'&&!file){gpuUI('off','Select your .litertlm file first.');return}
+ size=file?'Local':$('size').value;
+ const c=loadController=new AbortController();$('loading').removeAttribute('value');
+ gpuUI('loading','Preparing WebGPU. You can keep browsing.');
+ try{
+  const e=await gemmaLoad(file?'E2B':size,c.signal,p=>{if(c.signal.aborted)return;$('loading').value=p;$('mStatus').textContent=p>=100?'Starting Gemma on the GPU…':'Loading Gemma · '+p+'%. You can keep browsing.'},file,$('cache').checked);
+  if(c.signal.aborted){await e.close();return}
+  engine=e;gpuUI('ready','Gemma 4 · '+size+' is active on this device. You can close this window and search.');render();if(!$('prefs').open)toast('Gemma is ready')
+ }catch(err){
+  if(c.signal.aborted)return;
+  const why=/adapter|HTTPS|WebGPU browser/i.test(err.message)?err.message.slice(0,115):'Check your connection, available memory and WebGPU support.';
+  gpuUI('off','Gemma could not start. '+why+' Offline search still works.');
+  if(!$('prefs').open)toast('Gemma could not start. Offline search is available.')
+ }
+};
+const fit=()=>{$('q').placeholder=innerWidth<=360?'Question or bill number':innerWidth<=530?'Ask a question or enter a bill #':'Ask a question or enter a bill number'};
+fit();window.addEventListener('resize',fit);render();
