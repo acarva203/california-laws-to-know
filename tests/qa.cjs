@@ -23,7 +23,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert.equal(await mark.locator('path').getAttribute('d'),await footerMark.locator('path').getAttribute('d'));
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
  const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
- for (let w of [1370,390,320,336,337,360,370,414,449,450,740,745,768,780,820,840,915,916,960,1024,1120,1121,1150,1190,1250,1500,1900]){
+ for (let w of [1370,390,320,336,337,360,370,414,449,450,480,481,639,640,740,745,768,780,820,840,915,916,960,1024,1079,1080,1120,1121,1150,1190,1250,1500,1900]){
   await page.setViewportSize({width:w,height:w<600?860:975});
   const widths=await page.evaluate(()=>[document.documentElement.scrollWidth,getComputedStyle(document.querySelector('#groups')).height,document.querySelector('.record')?.getBoundingClientRect().top]);
   console.log(w, widths);
@@ -34,6 +34,36 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
+ const audienceIcons=require('../src/audience-icons.json');
+ const {audiences,records}=require('../src/data.json');
+ const groups=page.locator('#groups');
+ assert.equal(new Set(Object.values(audienceIcons)).size,16);
+ for(const [id,label] of Object.entries({ ...audiences, '':'Everyone' })){
+  const button=groups.getByRole('button',{name:label,exact:true});
+  const icon=button.locator('svg.audIcon[aria-hidden=true][focusable=false]');
+  assert.equal(await icon.locator('use').getAttribute('href'),'#subject-'+audienceIcons[label]);
+  assert(await icon.evaluate(el=>el.getBBox().width>0 && el.getBBox().height>0),label);
+  await icon.click();
+  assert.equal(await groups.locator('[aria-pressed=true]').getAttribute('data-aud'),id);
+  assert.equal(await txt('#total'),records.filter(r=>!id||r.groups.includes(id)).length.toLocaleString('en-US'));
+ }
+ for(const width of [320,390,480,481,639,640,740]){
+  await page.setViewportSize({width,height:870});
+  assert.equal(await groups.getByRole('button').count(),6);
+  await page.press('#moreAud','Enter');
+  assert.equal(await groups.getByRole('button').count(),16);
+  assert(await groups.evaluate(g=>g.scrollWidth<=g.clientWidth&&[...g.children].every(b=>
+   b.getBoundingClientRect().right<=g.getBoundingClientRect().right+1&&b.querySelector('.audIcon').getBBox().width>0)),width);
+  if(width===390)await shot('audiences390');
+  await groups.getByRole('button',{name:'Business owners'}).press('Space');
+  await page.press('#moreAud','Enter');
+  assert(await groups.getByRole('button',{name:'Business owners',pressed:true}).isVisible());
+  assert(await groups.evaluate(g=>g.scrollWidth<=g.clientWidth),width);
+  await groups.getByRole('button',{name:'Everyone'}).press('Enter');
+  assert.equal(await txt('#total'),'1,013');
+ }
+ console.log('16 audience icons, filter counts, mobile expansion and keyboard selection OK');
+ await page.setViewportSize({width:1280,height:930});
  const iconMap=require('../src/law-icons.json');
  assert.equal(iconMap['2026-AB2025'],'key-round');
  assert.equal(iconMap['2026-SB1296'],'paw-print');

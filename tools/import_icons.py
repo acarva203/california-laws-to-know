@@ -35,7 +35,8 @@ def symbol(name, source):
 def build(archive):
     if b64encode(sha512(archive.read_bytes()).digest()).decode() != INTEGRITY:
         raise SystemExit(f'Expected the published lucide-static {VERSION} tarball.')
-    names = sorted(set(json.loads((SRC / 'law-icons.json').read_text()).values()))
+    names = sorted({name for mapping in ('law-icons.json', 'audience-icons.json')
+                    for name in json.loads((SRC / mapping).read_text()).values()})
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">']
     with tarfile.open(archive, 'r:gz') as package:
         license_text = package.extractfile('package/LICENSE').read().decode()

@@ -19,14 +19,19 @@ def page(name):
             .replace('/*FAVICON*/', favicon))
 
 help_pdf = (root / 'help.pdf').read_bytes()
+directory = json.loads(read('data.json'))
+audience_icons = json.loads(read('audience-icons.json'))
 icons = json.loads(read('law-icons.json'))
 sprite = read('lucide.svg')
 symbols = {node.get('id') for node in ET.fromstring(sprite).findall('{*}symbol')}
-if icons.keys() != {r['id'] for r in json.loads(read('data.json'))['records']}:
+if audience_icons.keys() != {'Everyone', *directory['audiences'].values()}:
+    raise SystemExit('Update src/audience-icons.json to match the audience labels.')
+if icons.keys() != {r['id'] for r in directory['records']}:
     raise SystemExit('Update src/law-icons.json to match the directory record IDs.')
-if symbols != {'subject-' + name for name in icons.values()}:
+if symbols != {'subject-' + name for name in set(icons.values()) | set(audience_icons.values())}:
     raise SystemExit('Rebuild src/lucide.svg with tools/import_icons.py to match the selected icons.')
 html = page('index.html').replace('<!--HELP-->', read('help.html'))
+html = html.replace('/*AUDIENCE_ICONS*/', json.dumps(audience_icons, separators=(',', ':')))
 html = html.replace('<!--SUBJECT_ICONS-->', sprite).replace('/*LAW_ICONS*/', json.dumps(icons, separators=(',', ':')))
 for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.js'),('ASSISTANT','assistant.js'),('REPORTING','coverage.js'),('APP','app.js'),('DATA','data.json'),('COVERAGE','coverage.json')]:
     value = read(name)

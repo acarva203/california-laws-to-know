@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), all=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const data=JSON.parse($('data').textContent), {audiences,records,topics}=data, byId=new Map(records.map(r=>[r.id,r]));
 const lawIcons=JSON.parse($('lawIcons').textContent);
+const audienceIcons=JSON.parse($('audienceIcons').textContent);
 const iconPaths={
 bookmark:'M6 21V4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z',
 x:'M5 5L19 19M5 19 19 5',
@@ -18,7 +19,10 @@ $('saved').setAttribute('aria-label','View saved changes');
 $('sources').setAttribute('aria-label','Sources and scope');
 all('.select').forEach(h=>h.insertAdjacentHTML('beforeend','<span class="measure" aria-hidden="true"></span>'+ic('down')));
 Object.entries(topics).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>$('topic').add(new Option(v,k)));
-const setScope=(id,txt)=>'<button class="audBtn" data-aud="'+id+'" aria-pressed="false">'+esc(txt)+'</button>';
+function glyph(name,cl){
+ return '<svg class="ico '+cl+'" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#subject-'+esc(name)+'"/></svg>';
+}
+const setScope=(id,txt)=>'<button class="audBtn" data-aud="'+id+'" aria-pressed="false">'+glyph(audienceIcons[txt],'audIcon')+'<span>'+esc(txt)+'</span></button>';
 $('groups').innerHTML=setScope('','Everyone')+Object.entries(audiences).map(([k,v])=>setScope(k,v)).join('');
 $('moreAud').textContent='All groups';
 $('moreAud').setAttribute('aria-expanded','false');
@@ -44,7 +48,7 @@ function save(id){
 function show(d){$('toast').hidden=true;d.showModal();d.scrollTop=0;d.querySelector('[data-close]').focus({preventScroll:true})}
 function label(r){return r.kind==='law'?'New law':r.kind==='rate'?'Rate update':'Earlier law'}
 function meta(r){
- const icon='<svg class="ico lawIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#subject-'+esc(lawIcons[r.id])+'"/></svg>';
+ const icon=glyph(lawIcons[r.id],'lawIcon');
  return '<div class="meta"><span class="bill">'+icon+esc(r.bill)+'</span><span class="subject">'+esc(topics[r.topic])+'</span><span class="mode">'+label(r)+(r.kind==='provision'?' · '+r.year:'')+'</span></div>'
 }
 const tabLink=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(txt)+'</a>';

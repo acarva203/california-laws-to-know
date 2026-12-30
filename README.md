@@ -84,7 +84,7 @@ The California silhouette and star use the [US Atlas](https://github.com/topojso
 
 Each entry has a hand-picked [Lucide](https://lucide.dev/icons/) icon. For example, AB 2025 has a key and SB 1296 has a paw. Both concern rental housing. The visible bill number and topic still carry the meaning for screen readers. The page bundles the icons with the [Lucide and Feather licenses](https://lucide.dev/license) and makes no network requests for artwork.
 
-To change a choice, edit the year-specific ID in `src/law-icons.json`. If the set of icons changes, regenerate `src/lucide.svg` from the pinned package and commit it with the updated mapping and rebuilt HTML.
+The **Who’s affected?** filters use the same icon set. Each of the 15 groups and **Everyone** has a distinct icon next to its text label. Choose icons by audience name in `src/audience-icons.json` or by year-specific record ID in `src/law-icons.json`. If the set of icons changes, regenerate `src/lucide.svg` from the pinned package and commit it with the updated mapping and rebuilt HTML.
 
 ```sh
 npm pack lucide-static@1.97.0 --ignore-scripts --pack-destination /tmp
@@ -92,7 +92,7 @@ python3 tools/import_icons.py /tmp/lucide-static-1.97.0.tgz
 python3 build.py
 ```
 
-The regular build checks that every entry has an icon and that the bundled symbols match the choices. It needs no package download.
+The regular build checks that every entry and audience has an icon and that the bundled symbols match the choices. It needs no package download.
 
 ## Search and optional WebGPU
 
