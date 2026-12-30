@@ -35,12 +35,48 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert.equal(await css('.record p','color'),'rgb(59, 58, 72)');
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
  const menu=page.getByRole('navigation',{name:'Directory tools'});
+ const menuText=['Help','Sources','Saved (0)','Ask Gemma'];
+ const labels=menu.locator(':scope > * > span:visible');
+ assert.equal(await labels.count(),0);
  for(const [role,name,symbol] of [['link','Help','circle-question-mark'],['button','Sources and scope','book-open'],['button','View saved changes','bookmark'],['button','Ask Gemma','message-circle-more']]){
   const icon=menu.getByRole(role,{name,exact:true}).locator('svg.ico[aria-hidden=true][focusable=false]');
   assert(await icon.evaluate(el=>el.getBBox().width>0&&el.getBBox().height>0),name);
   if(symbol==='bookmark')assert.equal(await icon.locator('path').getAttribute('d'),await page.locator('.mark svg path').first().getAttribute('d'));
   else assert.equal(await icon.locator('use').getAttribute('href'),'#subject-'+symbol);
  }
+ for(const width of [1100,741,390,320]){
+  await page.setViewportSize({width,height:850});
+  for(const [i,icon] of (await menu.locator('.ico').all()).entries()){
+   const bounds=await icon.boundingBox();
+   await icon.hover();
+   assert.deepEqual(await labels.allTextContents(),[menuText[i]]);
+   assert.deepEqual(await icon.boundingBox(),bounds);
+   const tip=await labels.boundingBox();
+   assert(tip.x>=0&&tip.x+tip.width<=width&&tip.y>=bounds.y+bounds.height);
+   assert(tip.y+tip.height<=(await page.locator('.searchBar').boundingBox()).y+0.5);
+   await labels.hover();
+   assert(await labels.isVisible());
+   await page.mouse.move(0,0);
+   assert.equal(await labels.count(),0);
+  }
+ }
+ await page.locator('header [aria-controls=credits]').focus();
+ for(const name of menuText){
+  await page.keyboard.press('Tab');
+  assert.deepEqual(await labels.allTextContents(),[name]);
+  const focused=menu.locator(':focus');
+  assert.equal(await focused.textContent(),name);
+  await page.keyboard.press('Escape');
+  assert.equal(await labels.count(),0);
+  assert.equal(await focused.textContent(),name);
+ }
+ const touch=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:840}});
+ await touch.goto(page.url());
+ assert.deepEqual(await touch.locator('header nav > * > span:visible').allTextContents(),menuText);
+ await touch.tap('header nav a .ico');
+ await touch.waitForSelector('#helpGuide[open]');
+ await touch.close();
+ console.log('Menu hover, keyboard, Escape and touch labels OK');
  const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
  for (let w of [1370,390,320,336,337,360,370,414,449,450,480,481,639,640,740,745,768,780,820,840,915,916,960,1024,1079,1080,1120,1121,1150,1190,1250,1500,1900]){
   await page.setViewportSize({width:w,height:w<600?860:975});
@@ -251,7 +287,8 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  await page.click('[data-details]');assert.match(await txt('#detail'),/April 1/);await shot('detail');
  assert.equal(await page.locator('#detail .lawIcon use').getAttribute('href'),'#subject-paw-print');
  console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await closeDialog();await page.reload();
- assert.equal(await txt('#nSaved'),'1');await page.click('#saved .ico');assert.equal(await txt('#total'),'1');
+ await page.hover('#saved .ico');assert.deepEqual(await labels.allTextContents(),['Saved (1)']);
+ await page.click('#saved .ico');assert.equal(await txt('#total'),'1');
  assert.equal(await css('#saved .ico','fill'),await css('#saved','color'));await page.click('.mark');
  assert.match(await txt('#list'),/No saved/);await page.click('#list [data-reset]');
  await page.selectOption('#kind','law');assert.equal(await txt('#total'),'915');

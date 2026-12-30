@@ -326,3 +326,40 @@ progress { width: 100%; display: block }
   #brand svg { top: .52em }
   header p { margin: 11px 0 0 calc(-1 * (var(--mark-width) + var(--mark-gap))); font-size: .84rem }
 }
+
+/* Touch devices keep the labels. Floating labels never move the icons. */
+@media (hover: hover) and (pointer: fine) {
+  header nav { gap: 6px; margin-top: -3px }
+  header nav > * {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    text-decoration: none;
+  }
+  header nav .ico { width: 22px; height: 22px }
+  header nav > *:focus-visible { outline-offset: -2px }
+  header nav .showLabel { color: var(--heading) }
+  header nav > * > span {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    background: var(--heading);
+    padding: 4px 9px;
+    border-radius: 3px;
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  header nav .showLabel > span { display: block }
+  header nav > :last-child > span { left: auto; right: 0; transform: none }
+  @media (max-width: 740px) {
+    header nav { justify-content: space-between; max-width: 360px; margin-top: 12px; padding-bottom: 24px }
+    header nav > * { min-height: 32px; height: 32px }
+    header nav > * > span { padding: 3px 8px }
+  }
+}

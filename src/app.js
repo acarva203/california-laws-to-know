@@ -18,6 +18,18 @@ all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.ico
 all('[data-lucide]').forEach(b=>b.insertAdjacentHTML('afterbegin',glyph(b.dataset.lucide)));
 $('saved').setAttribute('aria-label','View saved changes');
 $('sources').setAttribute('aria-label','Sources and scope');
+// Show only the most recently pointed-to or keyboard-focused label.
+const menu=document.querySelector('header nav');
+function showMenuLabel(item){
+ menu.querySelector('.showLabel')?.classList.remove('showLabel');
+ item?.classList.add('showLabel');
+}
+for(const item of menu.children){
+ item.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showMenuLabel(item)});
+ item.addEventListener('focus',()=>{if(item.matches(':focus-visible'))showMenuLabel(item)});
+ for(const event of ['pointerleave','blur','click'])item.addEventListener(event,()=>item.classList.remove('showLabel'));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showMenuLabel(null)});
 all('.select').forEach(h=>h.insertAdjacentHTML('beforeend','<span class="measure" aria-hidden="true"></span>'+ic('down')));
 Object.entries(topics).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>$('topic').add(new Option(v,k)));
 function glyph(name,cl=''){

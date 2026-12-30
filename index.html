@@ -353,6 +353,43 @@ progress { width: 100%; display: block }
   #brand svg { top: .52em }
   header p { margin: 11px 0 0 calc(-1 * (var(--mark-width) + var(--mark-gap))); font-size: .84rem }
 }
+
+/* Touch devices keep the labels. Floating labels never move the icons. */
+@media (hover: hover) and (pointer: fine) {
+  header nav { gap: 6px; margin-top: -3px }
+  header nav > * {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    text-decoration: none;
+  }
+  header nav .ico { width: 22px; height: 22px }
+  header nav > *:focus-visible { outline-offset: -2px }
+  header nav .showLabel { color: var(--heading) }
+  header nav > * > span {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    background: var(--heading);
+    padding: 4px 9px;
+    border-radius: 3px;
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  header nav .showLabel > span { display: block }
+  header nav > :last-child > span { left: auto; right: 0; transform: none }
+  @media (max-width: 740px) {
+    header nav { justify-content: space-between; max-width: 360px; margin-top: 12px; padding-bottom: 24px }
+    header nav > * { min-height: 32px; height: 32px }
+    header nav > * > span { padding: 3px 8px }
+  }
+}
 </style>
 </head><body>
 <a class="skip" href="#browse">Skip to directory</a>
@@ -382,10 +419,10 @@ THIS SOFTWARE.
     <p>Effective <time datetime="2027-01-01">January 1, 2027</time> · <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">About this guide</a></p>
   </div>
   <nav aria-label="Directory tools">
-    <a href="#help" data-lucide="circle-question-mark" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
-    <button id="sources" data-lucide="book-open" aria-haspopup="dialog" aria-controls="about">Sources</button>
-    <button id="saved" data-icon="bookmark" aria-pressed="false"><span>Saved (<span id="nSaved">0</span>)</span></button>
-    <button id="settings" data-lucide="message-circle-more" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
+    <a href="#help" data-lucide="circle-question-mark" aria-labelledby="helpLabel" aria-haspopup="dialog" aria-controls="helpGuide"><span id="helpLabel">Help</span></a>
+    <button id="sources" data-lucide="book-open" aria-haspopup="dialog" aria-controls="about"><span>Sources</span></button>
+    <button id="saved" data-icon="bookmark" aria-pressed="false" aria-describedby="savedLabel"><span id="savedLabel">Saved (<span id="nSaved">0</span>)</span></button>
+    <button id="settings" data-lucide="message-circle-more" aria-labelledby="sName" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
   </nav>
 </header>
 <main>
@@ -14176,6 +14213,18 @@ all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.ico
 all('[data-lucide]').forEach(b=>b.insertAdjacentHTML('afterbegin',glyph(b.dataset.lucide)));
 $('saved').setAttribute('aria-label','View saved changes');
 $('sources').setAttribute('aria-label','Sources and scope');
+// Show only the most recently pointed-to or keyboard-focused label.
+const menu=document.querySelector('header nav');
+function showMenuLabel(item){
+ menu.querySelector('.showLabel')?.classList.remove('showLabel');
+ item?.classList.add('showLabel');
+}
+for(const item of menu.children){
+ item.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showMenuLabel(item)});
+ item.addEventListener('focus',()=>{if(item.matches(':focus-visible'))showMenuLabel(item)});
+ for(const event of ['pointerleave','blur','click'])item.addEventListener(event,()=>item.classList.remove('showLabel'));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showMenuLabel(null)});
 all('.select').forEach(h=>h.insertAdjacentHTML('beforeend','<span class="measure" aria-hidden="true"></span>'+ic('down')));
 Object.entries(topics).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>$('topic').add(new Option(v,k)));
 function glyph(name,cl=''){
