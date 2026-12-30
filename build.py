@@ -3,6 +3,7 @@ import argparse
 from base64 import b64encode
 import json
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -29,9 +30,10 @@ if audience_icons.keys() != {'Everyone', *directory['audiences'].values()}:
     raise SystemExit('Update src/audience-icons.json to match the audience labels.')
 if icons.keys() != {r['id'] for r in directory['records']}:
     raise SystemExit('Update src/law-icons.json to match the directory record IDs.')
-if symbols != {'subject-' + name for name in set(icons.values()) | set(audience_icons.values())}:
-    raise SystemExit('Rebuild src/lucide.svg with tools/import_icons.py to match the selected icons.')
 html = page('index.html').replace('<!--HELP-->', read('help.html'))
+menu_icons = set(re.findall(r'data-lucide="([^"]+)"', html))
+if symbols != {'subject-' + name for name in set(icons.values()) | set(audience_icons.values()) | menu_icons}:
+    raise SystemExit('Rebuild src/lucide.svg with tools/import_icons.py to match the selected icons.')
 html = html.replace('/*AUDIENCE_ICONS*/', json.dumps(audience_icons, separators=(',', ':')))
 html = html.replace('<!--SUBJECT_ICONS-->', sprite).replace('/*LAW_ICONS*/', json.dumps(icons, separators=(',', ':')))
 for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.js'),('ASSISTANT','assistant.js'),('REPORTING','coverage.js'),('APP','app.js'),('DATA','data.json'),('COVERAGE','coverage.json')]:

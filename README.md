@@ -94,7 +94,7 @@ python3 tools/import_icons.py /tmp/lucide-static-1.97.0.tgz
 python3 build.py
 ```
 
-The regular build checks that every entry and audience has an icon and that the bundled symbols match the choices. It needs no package download.
+In the header, Help, Sources and Ask Gemma use the `data-lucide` names in `src/index.html`. Saved uses the same bookmark as the law cards. The regular build checks the bundled symbols against the menu, audience and entry icons. It needs no package download.
 
 ## Search and optional WebGPU
 

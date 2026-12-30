@@ -15,10 +15,10 @@
     <p>Effective <time datetime="2027-01-01">January 1, 2027</time> · <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">About this guide</a></p>
   </div>
   <nav aria-label="Directory tools">
-    <a href="#help" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
-    <button id="sources">Sources</button>
-    <button id="saved" aria-pressed="false">Saved (<span id="nSaved">0</span>)</button>
-    <button id="settings" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
+    <a href="#help" data-lucide="circle-question-mark" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
+    <button id="sources" data-lucide="book-open" aria-haspopup="dialog" aria-controls="about">Sources</button>
+    <button id="saved" data-icon="bookmark" aria-pressed="false"><span>Saved (<span id="nSaved">0</span>)</span></button>
+    <button id="settings" data-lucide="message-circle-more" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
   </nav>
 </header>
 <main>
@@ -67,7 +67,7 @@
 <p>Of the 1,013 entries, 200 kept their original summaries. Google’s Gemma 4 E2B drafted 813 more. OpenAI’s GPT-6 compared those drafts with the Legislative Counsel’s digests and edited them where needed. That automated review does not establish legal accuracy.</p>
 <h3>Sources and credits</h3>
 <p>The California silhouette uses the U.S. Census Bureau’s 2017 state boundaries from <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener noreferrer">US Atlas</a>. The colors come from <a href="https://www.ca.gov/" target="_blank" rel="noopener noreferrer">CA.gov</a>.</p>
-<p>The icons beside audience names and bill numbers come from <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer">Lucide</a> and include designs from Feather. <a href="https://lucide.dev/license" target="_blank" rel="noopener noreferrer">Icon licenses</a></p>
+<p>The guide uses <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer">Lucide</a> icons in the top menu, audience filters and law listings. Some designs come from Feather. <a href="https://lucide.dev/license" target="_blank" rel="noopener noreferrer">Icon licenses</a></p>
 <p>Bill text and digests come from <a href="https://leginfo.legislature.ca.gov/faces/home.xhtml" target="_blank" rel="noopener noreferrer">California Legislative Information</a>. The <a href="https://www.sos.ca.gov/administration/bill-chapters" target="_blank" rel="noopener noreferrer">Secretary of State</a> supplies chapter records. The <a href="https://www.dir.ca.gov/DIRNews/2026/2026-106.html" target="_blank" rel="noopener noreferrer">Department of Industrial Relations</a> supplies the wage update.</p>
 <p>CalMatters and other publishers supply linked reporting. CalMatters Digital Democracy, LegiScan and California Today provide additional ways to look up bills. The publishers retain rights to their work. Links and credits do not imply endorsement.</p>
 <button id="creditSources" class="action">How dates and sources were checked</button>

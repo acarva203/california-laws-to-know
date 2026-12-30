@@ -35,13 +35,14 @@ def symbol(name, source):
 def build(archive):
     if b64encode(sha512(archive.read_bytes()).digest()).decode() != INTEGRITY:
         raise SystemExit(f'Expected the published lucide-static {VERSION} tarball.')
-    names = sorted({name for mapping in ('law-icons.json', 'audience-icons.json')
-                    for name in json.loads((SRC / mapping).read_text()).values()})
+    names = set(re.findall(r'data-lucide="([^"]+)"', (SRC / 'index.html').read_text()))
+    for mapping in ('law-icons.json', 'audience-icons.json'):
+        names.update(json.loads((SRC / mapping).read_text()).values())
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">']
     with tarfile.open(archive, 'r:gz') as package:
         license_text = package.extractfile('package/LICENSE').read().decode()
         lines.append(f'<metadata>lucide-static {VERSION} · https://lucide.dev/\n{escape(license_text, quote=False)}</metadata>')
-        for name in names:
+        for name in sorted(names):
             if not re.fullmatch('[a-z0-9-]+', name):
                 raise ValueError(name)
             lines.append(symbol(name, package.extractfile(f'package/icons/{name}.svg').read()))

@@ -23,7 +23,7 @@ a:hover, .action:hover, header button:hover, #csv:hover { text-decoration-thickn
 header, header nav, #ask, .line, .tools, .resultTitle, .controls, .meta, #applied,
 #pages, footer .wrap, .dialogHead, .detailActions, .modelActions { display: flex; align-items: center }
 header, .line, .tools, footer .wrap, .dialogHead { justify-content: space-between }
-header { padding: 38px 0 8px; align-items: flex-start; gap: 16px }
+header { padding: 38px 0 8px; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px }
 .identity {
   --mark-size: 63px;
   --mark-width: calc(.875 * var(--mark-size));
@@ -35,10 +35,12 @@ h1 { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1.12 }
 #brand { text-decoration: none }
 #brand svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: var(--mark-width); height: var(--mark-size) }
 header p { margin-top: 6px; font-size: 1rem }
-header nav { gap: 24px; font-size: .875rem; flex-wrap: wrap }
-header nav a { line-height: 36px }
-header button, #csv, .action { min-height: 36px; text-decoration: underline; white-space: nowrap }
+header nav { gap: 0 22px; font-size: .875rem; flex-wrap: wrap }
+header nav > * { display: inline-flex; align-items: center; gap: 6px }
+header nav .ico { width: 17px; height: 17px; flex: none; stroke-width: 1.9 }
+header nav > *, #csv, .action { min-height: 36px; text-decoration: underline; white-space: nowrap }
 #saved[aria-pressed=true], #settings { font-weight: 700 }
+#saved[aria-pressed=true] .ico { fill: currentColor }
 #settings.on { text-decoration-thickness: 2px }
 .searchBar { position: sticky; top: 0; z-index: 3; background: #fff; padding: 7px 0 12px }
 .searchBar .line { font-size: .875rem; padding-bottom: 5px; gap: 8px }
@@ -219,19 +221,19 @@ progress { width: 100%; display: block }
 @media (max-width: 1000px) {
   .wrap { width: calc(100% - 56px) }
   .record { grid-template-columns: 158px 1fr }
-  header nav { gap: 18px }
+  header nav { gap: 0 18px }
 }
 @media (min-width: 741px) and (max-width: 915px) {
   .identity { --mark-size: 47px; --mark-gap: 12px }
   h1 { font-size: 1.88rem }
-  header nav { gap: 0 14px }
+  header nav { gap: 0 12px }
   header p { font-size: .92rem }
 }
 @media (min-width: 741px) and (max-width: 779px) {
   .identity { --mark-size: 44px; --mark-gap: 10px }
   h1 { font-size: 1.75rem }
   header { gap: 8px }
-  header nav { font-size: .81rem; gap: 0 13px }
+  header nav { font-size: .81rem }
 }
 @media (max-width: 740px) {
   .wrap { width: calc(100% - 36px) }
@@ -239,7 +241,8 @@ progress { width: 100%; display: block }
   .identity { --mark-size: 51px; --mark-gap: 12px }
   h1 { font-size: clamp(1.5rem, 7.5vw, 1.875rem) }
   header p { margin-top: 4px; font-size: .9rem }
-  header nav { margin-top: 8px; gap: 0 16px }
+  header nav { margin-top: 8px; gap: 0 18px }
+  header nav > * { min-height: 42px }
   #q { padding-inline: 10px; height: 44px }
   #q::placeholder { font-size: .91rem }
   .search { padding-inline: 17px }
@@ -276,7 +279,13 @@ progress { width: 100%; display: block }
 @media (max-width: 639px) {
   #groups.all { grid-template-columns: repeat(2, 1fr) }
 }
+/* Keep the menu on one line when it shares a tablet header or spans a phone. */
+@media (max-width: 480px), (min-width: 741px) and (max-width: 959px) {
+  header nav > * { flex-direction: column; justify-content: center; gap: 3px; min-width: 44px; min-height: 44px }
+  header nav .ico { width: 18px; height: 18px }
+}
 @media (max-width: 480px) {
+  header nav { justify-content: space-between; gap: 3px 6px; margin-top: 13px }
   #helpGuide { width: calc(100% - 20px); max-height: 96dvh }
   .helpBody { font-size: .94rem; padding: 16px }
   .helpActions { gap: 4px 14px; font-size: .86rem }

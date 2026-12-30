@@ -74,7 +74,10 @@ const runtime=String.raw`
   assert(!requests.some(u=>u.includes('jsdelivr')||u.includes('huggingface')));
   await page.evaluate(()=>window.pauseLoad=true);
   await by('enable').click();await page.waitForFunction(()=>document.querySelector('#loading').value===40);
+  assert.equal(await by('sName').textContent(),'Loading Gemma');
+  assert.equal(await by('settings').locator('.ico').count(),1);
   await by('enable').click();assert.match(await by('mStatus').innerText(),/cancelled/);
+  assert.equal(await by('sName').textContent(),'Ask Gemma');
   await page.evaluate(()=>{window.pauseLoad=false;window.failLoad=true});
   await by('enable').click();await page.waitForFunction(()=>document.querySelector('#mStatus').innerText.includes('could not start'));
   await page.evaluate(()=>window.failLoad=false);

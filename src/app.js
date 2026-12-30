@@ -11,15 +11,16 @@ left:'M15 5l-7 7 7 7',
 right:'M9 5l7 7-7 7',
 link:'M14 4h6v6m0-6L10 14M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5',
 };
-function ic(name,cl=''){return '<svg class="ico '+cl+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+iconPaths[name]+'"/></svg>'}
+function ic(name,cl=''){return '<svg class="ico '+cl+'" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="'+iconPaths[name]+'"/></svg>'}
 const esc=v=>String(v).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const count=n=>n.toLocaleString('en-US');
 all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.icon)));
+all('[data-lucide]').forEach(b=>b.insertAdjacentHTML('afterbegin',glyph(b.dataset.lucide)));
 $('saved').setAttribute('aria-label','View saved changes');
 $('sources').setAttribute('aria-label','Sources and scope');
 all('.select').forEach(h=>h.insertAdjacentHTML('beforeend','<span class="measure" aria-hidden="true"></span>'+ic('down')));
 Object.entries(topics).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>$('topic').add(new Option(v,k)));
-function glyph(name,cl){
+function glyph(name,cl=''){
  return '<svg class="ico '+cl+'" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#subject-'+esc(name)+'"/></svg>';
 }
 const setScope=(id,txt)=>'<button class="audBtn" data-aud="'+id+'" aria-pressed="false">'+glyph(audienceIcons[txt],'audIcon')+'<span>'+esc(txt)+'</span></button>';

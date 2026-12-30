@@ -34,6 +34,13 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert.equal(await css('.record h3 button','color'),await css('#brand','color'));
  assert.equal(await css('.record p','color'),'rgb(59, 58, 72)');
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
+ const menu=page.getByRole('navigation',{name:'Directory tools'});
+ for(const [role,name,symbol] of [['link','Help','circle-question-mark'],['button','Sources and scope','book-open'],['button','View saved changes','bookmark'],['button','Ask Gemma','message-circle-more']]){
+  const icon=menu.getByRole(role,{name,exact:true}).locator('svg.ico[aria-hidden=true][focusable=false]');
+  assert(await icon.evaluate(el=>el.getBBox().width>0&&el.getBBox().height>0),name);
+  if(symbol==='bookmark')assert.equal(await icon.locator('path').getAttribute('d'),await page.locator('.mark svg path').first().getAttribute('d'));
+  else assert.equal(await icon.locator('use').getAttribute('href'),'#subject-'+symbol);
+ }
  const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
  for (let w of [1370,390,320,336,337,360,370,414,449,450,480,481,639,640,740,745,768,780,820,840,915,916,960,1024,1079,1080,1120,1121,1150,1190,1250,1500,1900]){
   await page.setViewportSize({width:w,height:w<600?860:975});
@@ -43,6 +50,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   const logo=await mark.boundingBox(),title=await page.locator('h1').boundingBox(),footer=await footerMark.boundingBox();
   assert(logo.width>20 && logo.x+logo.width<=title.x && Math.abs(footer.x+footer.width/2-w/2)<1,w);
   assert(await page.locator('h1').evaluate(h=>h.clientHeight<1.5*parseFloat(getComputedStyle(h).lineHeight)),w);
+  assert(await menu.evaluate(nav=>[...nav.children].every(el=>el.offsetTop===nav.firstElementChild.offsetTop&&el.scrollWidth<=el.clientWidth+1)),w);
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
@@ -243,7 +251,8 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  await page.click('[data-details]');assert.match(await txt('#detail'),/April 1/);await shot('detail');
  assert.equal(await page.locator('#detail .lawIcon use').getAttribute('href'),'#subject-paw-print');
  console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await closeDialog();await page.reload();
- assert.equal(await txt('#nSaved'),'1');await page.click('#saved');assert.equal(await txt('#total'),'1');await page.click('.mark');
+ assert.equal(await txt('#nSaved'),'1');await page.click('#saved .ico');assert.equal(await txt('#total'),'1');
+ assert.equal(await css('#saved .ico','fill'),await css('#saved','color'));await page.click('.mark');
  assert.match(await txt('#list'),/No saved/);await page.click('#list [data-reset]');
  await page.selectOption('#kind','law');assert.equal(await txt('#total'),'915');
  await page.selectOption('#kind','provision');assert.equal(await txt('#total'),'97');
@@ -253,12 +262,12 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  assert(csv.includes('Independent coverage')&&csv.includes('Bill trackers and indexes')&&csv.includes('https://calmatters.org/')&&csv.includes('https://calmatters.digitaldemocracy.org/'));
  await page.click('button[data-page="2"]');assert.equal(await txt('[aria-current=page]'),'2');
  await page.selectOption('#kind','');await page.selectOption('#topic','T');await page.selectOption('#order','number');console.log('tech',await txt('#total'));
- await page.click('#settings');await page.selectOption('#size','local');await page.click('#enable');assert.match(await txt('#mStatus'),/first/);
+ await page.click('#settings .ico');await page.selectOption('#size','local');await page.click('#enable');assert.match(await txt('#mStatus'),/first/);
  assert.equal(await page.getAttribute('#file','aria-invalid'),'true');
  assert(await page.locator('#file').evaluate(el=>document.activeElement===el));
  await page.selectOption('#size','E2B');assert.equal(await page.getAttribute('#file','aria-invalid'),null);
  await closeDialog();
- await page.click('#sources');await closeDialog();await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
+ await page.click('#sources .ico');assert(await page.locator('#about').isVisible());await closeDialog();await page.click('#brand');await page.fill('#q','zxyxyzzy');await page.press('#q','Enter');assert.match(await txt('#list'),/No close/);
  await page.setViewportSize({width:375,height:840});await page.click('#brand');await page.click('#moreAud');await page.click('[data-aud=v]');await page.click('[data-details]');await shot('mDetail');await closeDialog();
  await page.click('#brand');await page.click('[data-aud=p]');assert.equal(await txt('#total'),'18');assert.equal(await txt('.bill'),'AB 2604');
  await page.click('button[data-reset]');await page.fill('#q','AB 2074 2026');await page.press('#q','Enter');await page.click('[data-details]');assert.match(await txt('#detail'),/AB 2074/);await closeDialog();

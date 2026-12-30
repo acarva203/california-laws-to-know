@@ -83,7 +83,7 @@ const url=process.env.QA_URL||pathToFileURL(path.resolve('index.html')).href;
   await shot('helpOpen');
   await close.click();
   await exitHelp();
-  await header.click();
+  await header.locator('.ico').click();
   await guide.waitFor();
   assert.equal(await guide.evaluate(d=>d.scrollTop),0);
   await page.click('#helpExample');
