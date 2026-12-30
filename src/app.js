@@ -152,7 +152,7 @@ function view(r,focusCoverage=false){
  coverageDetail(r)+
  (cited?'<p class="small">Related code sections &nbsp; '+cited+'</p>':'')+
  ((r.evidence===r.summary&&!r.context)?'':'<details><summary>'+evidence+' · excerpt</summary>'+(r.context?'<p class="small">Background at passage</p><p>'+esc(r.context)+'</p>':'')+
- '<p class="evidence">'+esc(r.evidence)+'</p></details>')+'<p class="small" style="margin-top:22px">Check the official text for exceptions and later changes. This directory provides general information only.</p></div>';
+ '<p class="evidence">'+esc(r.evidence)+'</p></details>')+'<p class="small" style="margin-top:22px">This summary does not provide legal advice. Check the official text for exceptions and later changes. <button class="inlineLink" data-credits>About this guide</button></p></div>';
  updateMarks();show(detail);
  if(focusCoverage){
   const heading=$('coverageTitle');
@@ -254,7 +254,22 @@ $('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)ch
 $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
 $('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
-$('sources').onclick=$('scopeBottom').onclick=()=>show($('about'));
+$('sources').onclick=$('scopeBottom').onclick=$('creditSources').onclick=()=>show($('about'));
+function readCreditsLink(){
+ if(location.hash==='#about-this-guide'){
+  if(!$('credits').open)show($('credits'));
+ }else if($('credits').open)$('credits').close();
+}
+window.addEventListener('hashchange',readCreditsLink);
+$('credits').addEventListener('close',()=>{
+ if(location.hash==='#about-this-guide')history.replaceState(null,'',location.href.split('#')[0]);
+});
+$('chatCredits').onclick=()=>{
+ show($('credits'));
+ const note=$('chatHow');
+ note.focus({preventScroll:true});
+ $('credits').scrollTop+=note.getBoundingClientRect().top-$('credits').querySelector('.dialogHead').getBoundingClientRect().bottom-18;
+};
 $('settings').onclick=()=>openChat();
 $('saved').onclick=()=>{$('q').value='';change({q:'',aud:'',kind:'',topic:'',order:'',book:!state.book},true)};
 for(const id of ['order','kind','topic'])$(id).onchange=()=>change({[id]:$(id).value});
@@ -262,6 +277,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return;
  const d=el.dataset;
  if('close' in d)el.closest('dialog').close();
+ if('credits' in d)show($('credits'));
  if('reset' in d){reset();$('filters').focus({preventScroll:true});$('filters').scrollIntoView({block:'start'})}
  if('edit' in d){$('q').focus();$('q').select()}
  if('widen' in d){$('q').value=state.q;change({aud:'',topic:'',kind:'',book:false});focusResults()}
@@ -329,4 +345,4 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
+fit();window.addEventListener('resize',fit);render();readLawLink();initChat();readCreditsLink();

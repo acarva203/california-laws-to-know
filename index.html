@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
 <title>California Laws to Know · January 1, 2027</title>
 <meta name="description" content="Search for California laws and changes taking effect January 1, 2027. Browse by who’s affected and read official sources and related reporting.">
+<meta name="author" content="Aishwari Sirur">
 <link rel="icon" href="data:,">
 <style>:root {
   color-scheme: light;
@@ -125,6 +126,10 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 #pages:empty { display: none }
 #pages .range { width: 100%; text-align: center; font-size: .875rem; margin-bottom: 4px }
 .page { display: grid; place-items: center; width: 36px; height: 36px }
+footer p { width: 100%; font-size: .875rem; margin-bottom: 5px }
+footer a { line-height: 36px }
+.inlineLink { text-decoration: underline; min-height: 25px }
+#creditSources { text-align: left; white-space: normal; margin-top: 6px; font-size: .94rem }
 footer .wrap { padding: 15px 0 28px; font-size: .82rem; border-top: 1px solid; flex-wrap: wrap; gap: 6px }
 
 /* Details, scope and search preferences */
@@ -230,8 +235,7 @@ progress { width: 100%; display: block }
   #pages { gap: 2px; padding: 20px 0 30px }
   .page { width: 32px }
   footer .wrap { row-gap: 3px }
-  footer p { width: 100% }
-  footer a { line-height: 36px }
+  footer span { width: 100% }
   .dialogHead { padding: 8px 10px 8px 18px }
   .inside { padding: 18px }
   .prose h2 { font-size: 1.35rem }
@@ -256,6 +260,7 @@ progress { width: 100%; display: block }
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 28px) }
   header nav, .controls, .searchBar .line { font-size: .81rem }
+  header p { font-size: .84rem }
   .page { width: 28px }
   .audBtn { font-size: .85rem }
   .record .meta { gap: 2px 5px }
@@ -269,7 +274,7 @@ progress { width: 100%; display: block }
 <header class="wrap">
   <div>
     <h1><a href="#" id="brand">California Laws to Know</a></h1>
-    <p>Effective <time datetime="2027-01-01">January 1, 2027</time></p>
+    <p>Effective <time datetime="2027-01-01">January 1, 2027</time> · <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">About this guide</a></p>
   </div>
   <nav aria-label="Directory tools">
     <button id="sources">Sources</button>
@@ -301,7 +306,33 @@ progress { width: 100%; display: block }
 <div id="applied" role="group" aria-label="Active filters" hidden></div><div id="modelNote" hidden role="status"></div><div class="sr" role="status" aria-atomic="true" id="announcement"></div>
 <div id="list"></div><nav aria-label="Result pages" id="pages"></nav>
 </section></main>
-<footer><div class="wrap"><p>Independent guide · Updated December 29, 2026</p><button class="action" id="scopeBottom">How dates and sources were checked</button><a href="#brand">Back to top</a></div></footer>
+<footer><div class="wrap">
+<p><strong>Independent guide by Aishwari Sirur.</strong> General information only. This guide does not provide legal advice.</p>
+<span>Records checked <time datetime="2026-12-29">December 29, 2026</time></span>
+<button class="action" id="scopeBottom">Sources and dates</button>
+<a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">Credits and privacy</a>
+<a href="#brand">Back to top</a>
+</div></footer>
+<dialog id="credits" aria-labelledby="creditsTitle">
+<div class="dialogHead"><h2 id="creditsTitle">About this guide</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div>
+<div class="inside prose">
+<p>California Laws to Know is an independent project by <a href="https://github.com/acarva203" target="_blank" rel="noopener noreferrer">Aishwari Sirur</a>. It has no affiliation with the State of California.</p>
+<h3>Before you rely on a summary</h3>
+<p>This guide provides general information only. It does not give legal advice or create an attorney–client relationship. Summaries and AI answers can miss exceptions or get dates wrong.</p>
+<p>Records were checked on December 29, 2026. A law can take effect before a rule applies. Check the official text for amendments, deadlines and exceptions. For advice about your situation, <a href="https://www.calbar.ca.gov/public/find-legal-professionals/find-lawyer-referral-service" target="_blank" rel="noopener noreferrer">find a lawyer through the State Bar of California</a>.</p>
+<h3>How this site was built</h3>
+<p><a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex</a> helped write and test the site. Python assembles the records into a single web page. JavaScript handles search and filters in your browser. The <a href="https://github.com/acarva203/california-laws-to-know" target="_blank" rel="noopener noreferrer">code and review records are on GitHub</a>. Vercel hosts the site.</p>
+<p>Of the 1,013 entries, 200 kept their original summaries. Google’s Gemma 4 E2B drafted 813 more. OpenAI’s GPT-6 compared those drafts with the Legislative Counsel’s digests and edited them where needed. That automated review does not establish legal accuracy.</p>
+<h3>Sources and credits</h3>
+<p>Bill text and digests come from <a href="https://leginfo.legislature.ca.gov/faces/home.xhtml" target="_blank" rel="noopener noreferrer">California Legislative Information</a>. The <a href="https://www.sos.ca.gov/administration/bill-chapters" target="_blank" rel="noopener noreferrer">Secretary of State</a> supplies chapter records. The <a href="https://www.dir.ca.gov/DIRNews/2026/2026-106.html" target="_blank" rel="noopener noreferrer">Department of Industrial Relations</a> supplies the wage update.</p>
+<p>CalMatters and other publishers supply linked reporting. CalMatters Digital Democracy, LegiScan and California Today provide additional ways to look up bills. The publishers retain rights to their work. Links and credits do not imply endorsement.</p>
+<button id="creditSources" class="action">How dates and sources were checked</button>
+<h3 id="chatHow" tabindex="-1">AI answers and privacy</h3>
+<p><strong>Ask Gemma</strong> generates answers from matching entries on your device. Neither GPT nor a lawyer checks these replies before you see them. The assistant cannot look up later changes.</p>
+<p>Search and chat run in this browser. The site does not send your questions to a server or use analytics. Bookmarks stay in browser storage. Closing the assistant keeps the chat in this tab. Choose <strong>New chat</strong> or reload to clear it. Leave out private details.</p>
+<p>Opening the site, loading software and following links send ordinary web requests to the relevant providers. <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">Vercel’s privacy notice</a> covers the hosting service. External sites have their own policies.</p>
+<p>When you load Gemma, jsDelivr supplies Google’s <a href="https://github.com/google-ai-edge/LiteRT-LM" target="_blank" rel="noopener noreferrer">LiteRT-LM</a> software. Hugging Face supplies <a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm" target="_blank" rel="noopener noreferrer">Gemma 4 E2B</a> or <a href="https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm" target="_blank" rel="noopener noreferrer">E4B</a> unless you choose a local model. These downloads use the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0 license</a>. WebGPU runs the model on your device. If you enable caching, model files may remain in browser storage after you close the tab.</p>
+</div></dialog>
 <dialog id="detail" aria-labelledby="detailTitle"></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><div class="dialogHead"><h2 id="aboutTitle">Sources &amp; scope</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div><div class="inside prose">
 <p>This independent directory covers California state statutes scheduled to take effect on January 1, 2027. The list reflects public records available on December 29, 2026.</p>
@@ -318,7 +349,7 @@ progress { width: 100%; display: block }
 <p>All 1,013 entries have plain-language summaries. We kept the 200 original summaries. Gemma 4 drafted the other 813, and GPT reviewed each against the Legislative Counsel’s digest and edited where needed. These short summaries highlight a change and may omit exceptions. AI can make mistakes. Open a law to read its source excerpt and check the official text.</p>
 <p>We use topic and audience labels to help you browse. Some labels come from keyword matching and may miss people who are affected. Several groups can share one entry.</p>
 <p>Search ranks matching words and related terms on your device. Optional Gemma 4 can select a top result and answer questions using matching directory records. It cannot check live updates. Generated answers can be wrong. Check the official sources before relying on a reply.</p>
-<p>Results are for general information only. This guide excludes local ordinances, most regulations and federal laws. It cannot determine your legal rights.</p>
+<p>This guide excludes local ordinances, most regulations and federal laws. It cannot determine your legal rights or provide legal advice.</p>
 </div></dialog>
 <dialog id="prefs" aria-labelledby="prefsTitle">
 <div class="dialogHead"><h2 id="prefsTitle">Ask Gemma 4</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div>
@@ -348,7 +379,7 @@ progress { width: 100%; display: block }
     <textarea id="question" rows="2" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="chatPrivacy" placeholder="What changes for renters?"></textarea>
     <button type="submit" id="sendChat" class="primary" hidden>Send</button>
   </div>
-  <p class="small" id="chatPrivacy">Questions stay in this tab. AI can make mistakes. Check the official text before relying on an answer.</p>
+  <p class="small" id="chatPrivacy">AI answers can be wrong and do not provide legal advice. Check the official text. Leave out private details. <button type="button" class="inlineLink" id="chatCredits">How chat works</button></p>
 </form>
 </div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -13774,7 +13805,7 @@ function view(r,focusCoverage=false){
  coverageDetail(r)+
  (cited?'<p class="small">Related code sections &nbsp; '+cited+'</p>':'')+
  ((r.evidence===r.summary&&!r.context)?'':'<details><summary>'+evidence+' · excerpt</summary>'+(r.context?'<p class="small">Background at passage</p><p>'+esc(r.context)+'</p>':'')+
- '<p class="evidence">'+esc(r.evidence)+'</p></details>')+'<p class="small" style="margin-top:22px">Check the official text for exceptions and later changes. This directory provides general information only.</p></div>';
+ '<p class="evidence">'+esc(r.evidence)+'</p></details>')+'<p class="small" style="margin-top:22px">This summary does not provide legal advice. Check the official text for exceptions and later changes. <button class="inlineLink" data-credits>About this guide</button></p></div>';
  updateMarks();show(detail);
  if(focusCoverage){
   const heading=$('coverageTitle');
@@ -13876,7 +13907,22 @@ $('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)ch
 $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
 $('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
-$('sources').onclick=$('scopeBottom').onclick=()=>show($('about'));
+$('sources').onclick=$('scopeBottom').onclick=$('creditSources').onclick=()=>show($('about'));
+function readCreditsLink(){
+ if(location.hash==='#about-this-guide'){
+  if(!$('credits').open)show($('credits'));
+ }else if($('credits').open)$('credits').close();
+}
+window.addEventListener('hashchange',readCreditsLink);
+$('credits').addEventListener('close',()=>{
+ if(location.hash==='#about-this-guide')history.replaceState(null,'',location.href.split('#')[0]);
+});
+$('chatCredits').onclick=()=>{
+ show($('credits'));
+ const note=$('chatHow');
+ note.focus({preventScroll:true});
+ $('credits').scrollTop+=note.getBoundingClientRect().top-$('credits').querySelector('.dialogHead').getBoundingClientRect().bottom-18;
+};
 $('settings').onclick=()=>openChat();
 $('saved').onclick=()=>{$('q').value='';change({q:'',aud:'',kind:'',topic:'',order:'',book:!state.book},true)};
 for(const id of ['order','kind','topic'])$(id).onchange=()=>change({[id]:$(id).value});
@@ -13884,6 +13930,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return;
  const d=el.dataset;
  if('close' in d)el.closest('dialog').close();
+ if('credits' in d)show($('credits'));
  if('reset' in d){reset();$('filters').focus({preventScroll:true});$('filters').scrollIntoView({block:'start'})}
  if('edit' in d){$('q').focus();$('q').select()}
  if('widen' in d){$('q').value=state.q;change({aud:'',topic:'',kind:'',book:false});focusResults()}
@@ -13951,6 +13998,6 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();readLawLink();initChat();
+fit();window.addEventListener('resize',fit);render();readLawLink();initChat();readCreditsLink();
 </script>
 </body></html>

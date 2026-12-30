@@ -118,6 +118,10 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 #pages:empty { display: none }
 #pages .range { width: 100%; text-align: center; font-size: .875rem; margin-bottom: 4px }
 .page { display: grid; place-items: center; width: 36px; height: 36px }
+footer p { width: 100%; font-size: .875rem; margin-bottom: 5px }
+footer a { line-height: 36px }
+.inlineLink { text-decoration: underline; min-height: 25px }
+#creditSources { text-align: left; white-space: normal; margin-top: 6px; font-size: .94rem }
 footer .wrap { padding: 15px 0 28px; font-size: .82rem; border-top: 1px solid; flex-wrap: wrap; gap: 6px }
 
 /* Details, scope and search preferences */
@@ -223,8 +227,7 @@ progress { width: 100%; display: block }
   #pages { gap: 2px; padding: 20px 0 30px }
   .page { width: 32px }
   footer .wrap { row-gap: 3px }
-  footer p { width: 100% }
-  footer a { line-height: 36px }
+  footer span { width: 100% }
   .dialogHead { padding: 8px 10px 8px 18px }
   .inside { padding: 18px }
   .prose h2 { font-size: 1.35rem }
@@ -249,6 +252,7 @@ progress { width: 100%; display: block }
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 28px) }
   header nav, .controls, .searchBar .line { font-size: .81rem }
+  header p { font-size: .84rem }
   .page { width: 28px }
   .audBtn { font-size: .85rem }
   .record .meta { gap: 2px 5px }
