@@ -1,0 +1,43 @@
+name: Review California sources
+
+on:
+  schedule:
+    - cron: '17 15 * * 1' # Monday morning in California
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sources.yml'
+      - 'data/source-baseline.json'
+      - 'src/data.json'
+      - 'src/coverage.json'
+      - 'src/upcoming.json'
+      - 'tools/legislature.py'
+      - 'tools/monitor_sources.py'
+      - 'tests/test_monitor.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-california-sources
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'acarva203/california-laws-to-know' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the comparison and link handling
+        run: python3 -m unittest discover -s tests -p 'test_monitor.py'
+      - name: Compare official sources and review approaching dates
+        run: |
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" != push ]]; then
+            options+=(--links)
+          fi
+          python3 -u tools/monitor_sources.py "${options[@]}"

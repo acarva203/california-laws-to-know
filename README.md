@@ -78,6 +78,26 @@ The detail view labels reporting, roundups, analysis and association guides sepa
 
 Every bill has session-specific links to CalMatters Digital Democracy and LegiScan. Where available, a separate California Today index link opens the bill listing. Trackers, index listings and **Find news** searches are excluded from article counts. Opening **Find news** sends Google News a query based on the public record. It never sends the resident’s question. The local directory displays sources without contacting publishers or using a model. Text fragments and PDF page links depend on browser support.
 
+### Weekly source checks
+
+[Review California sources](https://github.com/acarva203/california-laws-to-know/actions/workflows/sources.yml) runs on Mondays at 15:17 UTC and on demand with **Run workflow** on `main`. Changes to the monitoring code or its inputs also trigger the official comparison. This read-only job uses public downloads and needs no secrets. It cannot publish edits or update the baseline.
+
+- The [Legislature’s session archives](https://downloads.leginfo.legislature.ca.gov/) supply chaptered bill records, XML checksums and the latest code section tables. The monitor reads the relevant byte ranges and compares every bill in the guide, new AB and SB chapters from 2026 onward, and all cited code sections, including those for Proposition 35. It follows new biennial archives as they appear.
+- It also checks the [Secretary of State’s chapter lists](https://www.sos.ca.gov/administration/bill-chapters), their PDFs from 2026 onward, and the text of the wage announcement linked in the guide. Changes can reflect formatting or publication updates. Review the official text before deciding what readers need to know.
+- Scheduled and manual runs check a rotating quarter of the direct official and independent coverage URLs. A second 404 or 410 flags a link. Rate limits, blocked requests and timeouts appear separately. The checker backs off from hosts that deny access. Derived search and tracker links are outside this batch.
+- The run summary lists changes, outages and digest dates in the next 45 days that still need classification. A failed check calls for review of an unavailable official source, a source change or a repeated missing link. Reminders and access restrictions on individual links are informational. The log has the complete list. Check [GitHub’s scheduling rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) if runs stop after 60 days of repository inactivity.
+
+Run the checks locally with Python 3.10+ and a time zone database.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_monitor.py'
+python3 tools/monitor_sources.py --links
+python3 tools/monitor_sources.py --candidate source-review.json
+git diff --no-index data/source-baseline.json source-review.json
+```
+
+The candidate command writes a new file only after all official sources load and match the tracked IDs. It still exits with a review signal when there are differences. Inspect the diff, check affected summaries and dates, and record the decision before replacing `data/source-baseline.json` in a reviewed commit. A change to the baseline alone does not update the directory. Check for new agency announcements, enforcement guidance and court rulings separately.
+
 ### Maintaining the links
 
 Edit `src/coverage.json` alongside `src/data.json`. The `sources` object holds the publisher, URL, headline, date and type once per publication. The `entries` object maps the full record ID to source references in display order. Keep up to six distinct publishers per record. The `index` list controls the separate directory link. The data rebuild leaves this catalog intact.

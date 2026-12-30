@@ -29,3 +29,4 @@ checkpoints/
 # Local editorial runs
 prompts.json
 drafts.jsonl
+/source-review.json
