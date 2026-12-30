@@ -1,0 +1,128 @@
+# California Laws to Know
+
+Find out what changes in California on **January 1, 2027**. Ask a question in everyday language or browse by who’s affected. Each entry links to the official text, and many include news coverage or guides.
+
+The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier laws and one minimum wage update.
+
+## Open the guide
+
+[Download the project ZIP](https://github.com/acarva203/california-laws-to-know/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. The guide works offline without installation. Choose one of 15 audiences under **Who’s affected?** or ask a question in English. On a phone, **All groups** shows the full set. A record can be useful to more than one group.
+
+- Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
+- Search for `AB 2025`, `Senate Bill 1296` or `Chapter 572 2026`. For reused numbers you can add the year, as in `AB 1817 2022`.
+- Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
+- Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
+- Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
+- The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
+
+This guide provides general information. A statute can take legal effect before a requirement starts. Consolidated code, exceptions, other bills and court orders may change what applies. Use the official links to check a specific situation.
+
+## Sources and coverage
+
+1. The [California Secretary of State](https://www.sos.ca.gov/administration/bill-chapters) publishes the [2026 chapter index](https://admin.cdn.sos.ca.gov/bill-chapters/2026/Chapter-Number.pdf). All 1,040 regular-session chapter numbers were matched to chaptered Assembly or Senate bills in [California Legislative Information](https://downloads.leginfo.legislature.ca.gov/) using bill number, year and chapter. `audit-2026.csv` shows every chapter, the state action code, the timing decision and a link.
+2. The regular effective-date rule is in [Article IV, section 8](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?article=IV&lawCode=CONS&sectionNum=SEC.+8.). The 68 urgency measures, 42 immediate measures and 15 tax levies were set aside from the regular schedule. This leaves 915. For 894, at least one matching code section in the Legislature’s 2027 archive also has a January 1 effective date. The other 21 rely on the chapter and regular schedule. An act can be uncodified, or the text of a section may have been superseded by another chapter.
+3. The 97 additional records group selected January transitions or conditions by earlier measure. The search used explicit dates in current code text and history, followed by cross-checks against bill records. This includes an uncodified provision and a voter initiative. Some provisions expire or change in part. Earlier enactments with formulas, indirect dates or conditions may be absent. A measure that took effect earlier in 2026 can appear here even when set aside in step 2.
+4. The [Department of Industrial Relations announcement](https://www.dir.ca.gov/DIRNews/2026/2026-106.html) supplies the wage update. It is a rate change under existing law.
+
+The 1,013 entries include 200 editorial summaries. The other 813 use excerpts from the Legislative Counsel’s digest, which often refers to the bill in the conditional tense. Excerpts are shortened and can omit parts of a bill. Topic and audience assignments use keywords and editorial corrections. They can miss people or include indirect impacts. The directory excludes local ordinances, federal law and most administrative regulations. It does not track live enforcement.
+
+The Legislature downloads used here were `pubinfo_2025.zip` for session bills and digest text, `pubinfo_2027.zip` for current sections, and earlier sessions for chapter metadata. `data/source.json.gz` is a compact snapshot of relevant fields and excerpts. The update scripts rebuild from this snapshot. They do not pull a new session. Refresh official data, review dates and edit static labels before repurposing the project for another year.
+
+## News and guides
+
+The December 29 snapshot links 751 entries to reporting, legal analysis or guides from 59 publishers. Of those, 300 have news reporting or roundups and 165 have a CalMatters story. A roundup can address many bills. Across the directory, 302 distinct publications account for 1,705 links. The remaining 262 entries have no story or guide linked yet.
+
+For example, AB 435 links to [CalMatters](https://calmatters.org/health/2026/12/booster-seat-law-california/) and [LA Car](https://www.lacar.com/reports/2027-car-laws-in-california). AB 929 links to [the counties association’s analysis](https://www.counties.org/news-and-media-article/2026-legislative-session-key-developments-in-government-finance-and-administration-policy-area/) and [page 96 of the League of California Cities report](https://www.calcities.org/docs/default-source/advocacy/2026-legislative-briefing-book.pdf#page=96).
+
+The detail view labels reporting, roundups, analysis and association guides separately. Some sources discuss proposals, the broader law or only one provision. Publication dates appear when available. The official link remains the reference for the enacted language. No publisher text beyond headlines and citation metadata is bundled. Some outlets require a subscription. Links can move and the snapshot does not update itself.
+
+Every bill has session-specific links to CalMatters Digital Democracy and LegiScan. Where available, a separate California Today index link opens the bill listing. Trackers, index listings and **Find news** searches are excluded from article counts. Opening **Find news** sends Google News a query based on the public record. It never sends the resident’s question. The local directory displays sources without contacting publishers or using a model. Text fragments and PDF page links depend on browser support.
+
+### Maintaining the links
+
+Edit `src/coverage.json` alongside `src/data.json`. The `sources` object holds the publisher, URL, headline, date and type once per publication. The `entries` object maps the full record ID to source references in display order. Keep up to six distinct publishers per record. The `index` list controls the separate directory link. The data rebuild leaves this catalog intact.
+
+Match the session and subject before adding a link. Bill numbers repeat and amendments can change a bill’s purpose. For example, the 2022 and 2026 versions of AB 2496 cover different subjects. The `check` field records the match basis. A legislative hyperlink uses `session`, a matching bill and chapter use `chapter`, and a bill number with subject context uses `bill-topic`. Retrospective references to earlier sessions use `prior-session`. Individually selected links use `reviewed`. A reference can include `earlier` for pre-enactment coverage and a `page` or `text` field for navigation. Check for republished copies and superseded proposals. Run the build and tests after editing. The tests check record and source relationships offline. They do not audit the publishers’ conclusions or guarantee future availability.
+
+## Search and optional WebGPU
+
+Offline search normalizes terms, resolves bill numbers, recognizes common phrasings, corrects some misspellings, filters the records and scores terms by field and rarity. It returns related records. No generated legal advice is presented.
+
+**Search settings** can load the instruction-tuned [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/main) or [E4B](https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/tree/main) with [Google’s LiteRT-LM JavaScript API](https://github.com/google-ai-edge/LiteRT-LM/blob/main/js/packages/core/README.md). The runtime version and the two model revisions are pinned in `src/gemma.js`. The weights are separate downloads of about 2.39 GB or 3.36 GB. Allow several additional GB of working memory. No model is included or downloaded automatically.
+
+When enabled, the runtime comes from jsDelivr. The selected public weights come from Hugging Face unless you select a compatible local GPU `.litertlm` file. The default is no persistent model cache. Optional caching depends on browser storage. Once loaded, model inference runs on the device. The app has no query API, analytics or server log of search text. Third-party hosts receive network requests to load software and weights. The local model option still loads the runtime over the network.
+
+Use a WebGPU-capable browser on HTTPS or localhost. For local testing run this from the extracted project directory.
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open [the guide](http://127.0.0.1:8765/) or [the model comparison page](http://127.0.0.1:8765/training/benchmark.html). Press Ctrl+C to stop the server. For a public static site only `index.html` is needed.
+
+Gemma can move one entry from the first six matches to the top. It runs for best-match queries with at least two candidates, skipping explicit bill or chapter identifiers. Only an in-range letter changes the order. X, invalid output, cancellation and failure leave the original records available. Text and citations always come from the snapshot.
+
+## Results and limits
+
+- On one Apple M3 with 16 GB, a fresh Chrome session used WebGPU on Apple Metal and the public E2B model. The download and startup took 1,028 seconds on that connection. The first choice took 5.51 seconds. The other three took 220 to 250 ms each. All four matched the expected choice, including one rejection. The test used three short fixed records. See `tests/webgpu.cjs` and `tests/smoke-report.txt`. This is a functional check, too small to estimate accuracy.
+- The E4B model, full 40-case WebGPU benchmark, CUDA training, merged export and custom checkpoint loading have not been run. The browser integration test uses a simulated runtime for the controls, invalid answers, abstention and report download.
+- On the 40 development prompts, offline search ranked the expected record first on 32 of 32 in-scope questions and showed no hits for all eight outside questions. On the additional 25 prompts it ranked the target first on 19 of 20, within six on 20 of 20, and rejected all five outside questions. The remaining question about veteran registration matched two relevant measures. Both sets informed search improvements. These are regression checks, not independent estimates of performance with residents.
+- The model comparison page scores 40 fixed six-record sets with shuffled candidates. It deliberately includes the correct law for positive questions. This isolates model choice from retrieval. Results cannot be compared directly to full-directory search. Run one model per session, save the JSON, and compare correct selections, rejections, malformed responses, startup and latency. Include more independently written questions before deciding on a model.
+
+## Build and test
+
+Python 3.10+ and Node.js 18+ are sufficient for the build and data checks. Commands run from the project directory. Rebuilding writes generated files.
+
+```sh
+python3 data/rebuild.py
+python3 build.py
+node tests/check.cjs
+node tests/fresh.cjs
+node training/dataset.cjs
+python3 training/train.py --check
+```
+
+`src/index.html` is a template. `build.py` inlines the scripts, CSS and data. The black-and-white layout uses system fonts. `data/featured.txt` and `data/earlier.txt` contain pipe-separated editorial fields for bill key, topic, audiences, title, summary and optional search terms. Review the rebuilt data and update counts in the page, tests and audit when making changes.
+
+Optional UI tests require Google Chrome and Playwright for Node. They write screenshots to the working directory.
+
+```sh
+npm install --no-save playwright
+node tests/qa.cjs
+node tests/integration.cjs
+```
+
+An explicit `node tests/webgpu.cjs E2B` or `node tests/webgpu.cjs E4B` starts a **real multi-GB download** in temporary Chrome and checks the four fixed choices. Use the comparison page for the longer test.
+
+## Fine-tuning experiment
+
+The tested LiteRT-LM WebGPU runtime serves a model for inference. It exposed no supported LoRA ranks on this run. The project contains no trained adapter. A browser cannot load the raw PEFT directory through the file picker.
+
+The optional Python experiment follows [Google’s Gemma 4 QLoRA guidance](https://github.com/google-gemma/docs/blob/main/docs/tuning/qlora.md). Training targets selection among candidates with an abstain option. It does not train the model to write an answer about the law. The browser can use the base models without this step.
+
+`training/dataset.cjs` builds 562 examples from 66 authored questions, 439 title templates, 20 outside requests and 37 cases with the correct choice absent. `training/eval.jsonl` contains 32 answerable and eight outside questions. The train and evaluation candidate IDs are disjoint. Some examples use similar titles and can have plausible alternative matches. Check the synthetic labels and add more natural questions before production training. `training/baseline.json` records offline shortlists for the evaluation prompts. The trial should be judged against the untuned model and offline search on a fresh sample of resident questions.
+
+The commands below are for a separate Linux machine with a CUDA GPU that supports bfloat16, sufficient GPU memory, storage for checkpoints and access to Google’s Hugging Face models. Use a compatible CUDA build of PyTorch. These steps are experimental and were not executed on the Mac. Each training command creates a fresh output directory. The smoke test checks two examples and saves no checkpoint.
+
+```sh
+python3 -m venv .train
+. .train/bin/activate
+python3 -m pip install -r training/requirements.txt
+python3 training/train.py --size E2B --smoke --dir trial-E2B
+python3 training/train.py --size E2B --dir run-E2B
+```
+
+The script freezes an NF4-quantized base, targets rank-8 adapters on text attention projections, computes loss on the answer and turn terminator, and records the baseline and adapted predictions. Check `base.json`, `adapter.json` and `versions.txt`. Use E4B consistently in place of E2B for the larger model. Keep the original checkpoint if the adapter hurts rejection accuracy or relevance.
+
+If the adapter is useful, merge it with a fresh full-precision base. [Google’s LiteRT-LM export recipe](https://github.com/google-gemma/docs/blob/main/docs/tuning/export.md) targets edge devices. An exported bundle still needs WebGPU compatibility testing. Use an isolated converter environment.
+
+```sh
+python3 training/train.py --size E2B --merge --dir run-E2B
+deactivate
+python3 -m venv .export
+. .export/bin/activate
+python3 -m pip install litert-torch-nightly litert-lm
+sh training/export.sh E2B run-E2B
+```
+
+Try the resulting GPU-compatible bundle as a local file on the comparison page. Check that it loads, preserves the chat template, and meets the same quality and latency tests before enabling it in the guide. Keep the base option available if conversion or browser validation fails. Review the applicable model cards and licenses before sharing any weights.
