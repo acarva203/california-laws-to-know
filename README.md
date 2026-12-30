@@ -78,6 +78,22 @@ Edit `src/coverage.json` alongside `src/data.json`. The `sources` object holds t
 
 Match the session and subject before adding a link. Bill numbers repeat and amendments can change a bill’s purpose. For example, the 2022 and 2026 versions of AB 2496 cover different subjects. The `check` field records the match basis. A legislative hyperlink uses `session`, a matching bill and chapter use `chapter`, and a bill number with subject context uses `bill-topic`. Retrospective references to earlier sessions use `prior-session`. Individually selected links use `reviewed`. A reference can include `earlier` for pre-enactment coverage and a `page` or `text` field for navigation. Check for republished copies and superseded proposals. Run the build and tests after editing. The tests check record and source relationships offline. They do not audit the publishers’ conclusions or guarantee future availability.
 
+## Artwork and subject icons
+
+The California silhouette and star use the [US Atlas](https://github.com/topojson/us-atlas) mainland outline. The smaller browser tab version uses fewer points along the coast. The SVGs in `src/` include the original license notices.
+
+Each entry has a hand-picked [Lucide](https://lucide.dev/icons/) icon. For example, AB 2025 has a key and SB 1296 has a paw. Both concern rental housing. The visible bill number and topic still carry the meaning for screen readers. The page bundles the icons with the [Lucide and Feather licenses](https://lucide.dev/license) and makes no network requests for artwork.
+
+To change a choice, edit the year-specific ID in `src/law-icons.json`. If the set of icons changes, regenerate `src/lucide.svg` from the pinned package and commit it with the updated mapping and rebuilt HTML.
+
+```sh
+npm pack lucide-static@1.97.0 --ignore-scripts --pack-destination /tmp
+python3 tools/import_icons.py /tmp/lucide-static-1.97.0.tgz
+python3 build.py
+```
+
+The regular build checks that every entry has an icon and that the bundled symbols match the choices. It needs no package download.
+
 ## Search and optional WebGPU
 
 Offline search normalizes terms, resolves bill numbers, recognizes common phrasings, corrects some misspellings, filters the records and scores terms by field and rarity. It returns related records and works without AI.

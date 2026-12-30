@@ -34,6 +34,31 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   if([1370,390,768,320,1121].includes(w))await shot('page'+w)
  }
  assert.equal(await txt('#total'),'1,013');
+ const iconMap=require('../src/law-icons.json');
+ assert.equal(iconMap['2026-AB2025'],'key-round');
+ assert.equal(iconMap['2026-SB1296'],'paw-print');
+ const visibleIcons=await page.evaluate(async()=>{
+  const seen={};
+  for(let i=0;i<100;i++){
+   await new Promise(requestAnimationFrame);
+   for(const row of document.querySelectorAll('#list .record')){
+    const id=row.querySelector('[data-details]').dataset.details;
+    const icon=row.querySelector('.bill svg.lawIcon[aria-hidden=true]');
+    if(!icon || icon.getBBox().width<=0 || icon.getBBox().height<=0)throw Error('No icon for '+id);
+    if(id in seen)throw Error('Duplicate result '+id);
+    const href=icon.querySelector('use').getAttribute('href');
+    if(!href.startsWith('#subject-'))throw Error('Expected an embedded icon for '+id);
+    seen[id]=href.slice('#subject-'.length);
+   }
+   const next=document.querySelector('#pages button[aria-label="Next page"]');
+   if(!next)return seen;
+   next.click();
+  }
+  throw Error('Result pagination did not finish');
+ });
+ assert.deepEqual(visibleIcons,iconMap);
+ console.log('Subject icons rendered for',Object.keys(visibleIcons).length,'entries');
+ await page.click('#brand');
  const credits=page.locator('#credits');
  for(const width of [1280,320,390]){
   await page.setViewportSize({width,height:820});
@@ -167,6 +192,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   await page.fill('#q',q);await page.press('#q','Enter');console.log(q,await txt('.bill'));assert.equal(await txt('.bill'),bill)
  }
  await page.click('[data-details]');assert.match(await txt('#detail'),/April 1/);await shot('detail');
+ assert.equal(await page.locator('#detail .lawIcon use').getAttribute('href'),'#subject-paw-print');
  console.log('primary URL',await page.getAttribute('#detail a','href'));await page.click('#detail [data-save]');await closeDialog();await page.reload();
  assert.equal(await txt('#nSaved'),'1');await page.click('#saved');assert.equal(await txt('#total'),'1');await page.click('.mark');
  assert.match(await txt('#list'),/No saved/);await page.click('#list [data-reset]');

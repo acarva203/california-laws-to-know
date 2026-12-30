@@ -1,7 +1,9 @@
 """Make a self-contained static directory using only Python's standard library."""
 import argparse
 from base64 import b64encode
+import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--vercel', action='store_true', help='Build only the public site in dist/')
@@ -17,7 +19,15 @@ def page(name):
             .replace('/*FAVICON*/', favicon))
 
 help_pdf = (root / 'help.pdf').read_bytes()
+icons = json.loads(read('law-icons.json'))
+sprite = read('lucide.svg')
+symbols = {node.get('id') for node in ET.fromstring(sprite).findall('{*}symbol')}
+if icons.keys() != {r['id'] for r in json.loads(read('data.json'))['records']}:
+    raise SystemExit('Update src/law-icons.json to match the directory record IDs.')
+if symbols != {'subject-' + name for name in icons.values()}:
+    raise SystemExit('Rebuild src/lucide.svg with tools/import_icons.py to match the selected icons.')
 html = page('index.html').replace('<!--HELP-->', read('help.html'))
+html = html.replace('<!--SUBJECT_ICONS-->', sprite).replace('/*LAW_ICONS*/', json.dumps(icons, separators=(',', ':')))
 for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.js'),('ASSISTANT','assistant.js'),('REPORTING','coverage.js'),('APP','app.js'),('DATA','data.json'),('COVERAGE','coverage.json')]:
     value = read(name)
     if key in ('DATA','COVERAGE'):
