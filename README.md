@@ -1,4 +1,4 @@
-# California Laws to Know
+# [California Laws to Know](https://guide.california-laws-to-know.workers.dev/)
 
 Find out what changes in California on **January 1, 2027**. Ask a question in everyday language or browse by who’s affected. Each entry links to the official text, and many include news coverage or guides.
 
@@ -160,7 +160,7 @@ The integration and assistant UI tests simulate the runtime and avoid downloadin
 
 ## Deploy to Vercel
 
-Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates the [Vercel site](https://california-laws-to-know.vercel.app/) and the [public guide](https://guide.california-laws-to-know.workers.dev/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
+Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. Cloudflare serves the latest successful build at [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
 Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes both directories, the Help PDF, the recovery pages and their service worker. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
@@ -205,7 +205,7 @@ The error pages and text directory share `src/standalone.html` and include their
 | Connection lost | After a successful visit and cache installation, a failed navigation shows `offline.html` and offers the saved text directory. |
 | Server outage | The installed service worker can serve `500.html`, `502.html`, `503.html` or `504.html`. Other 5xx responses share the temporary outage page. The HTTP status stays intact. |
 
-People using the [direct Vercel URL](https://california-laws-to-know.vercel.app/) bypass Cloudflare. Vercel can show its own [platform error](https://vercel.com/docs/custom-error-pages) on a first visit. Offline access depends on browser support and available storage.
+Use the [public guide](https://guide.california-laws-to-know.workers.dev/) for first-visit recovery. Opening Vercel directly bypasses Cloudflare. Vercel can show its own [platform error](https://vercel.com/docs/custom-error-pages) on a first visit. Offline access depends on browser support and available storage.
 
 The service worker tries the network first for same-origin page navigations. Its versioned cache contains only the text directory, public recovery pages and Help PDF. It excludes queries, saved selections, chat history and models. On updates it removes only earlier caches belonging to this directory.
 
