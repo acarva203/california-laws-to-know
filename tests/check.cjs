@@ -3,6 +3,18 @@ const db=require('../src/data.json'),find=require('../src/search.js')(db);
 const {gemmaPick}=require('../src/gemma.js');
 assert.equal(new Set(db.records.map(r=>r.id)).size,1013);
 const count=fn=>db.records.filter(fn).length;
+assert.equal(count(r=>r.plain===true),1013);
+assert.equal(count(r=>r.gemma===true&&r.kind==='law'),813);
+assert.equal(count(r=>!r.gemma),200);
+const reviewed=require('node:fs').readFileSync(require('node:path').join(__dirname,'../summaries/reviewed.jsonl'),'utf8').trim().split('\n').map(s=>JSON.parse(s));
+const finalByID=new Map(reviewed.map(item=>[item.id,item.summary]));
+assert.equal(reviewed.length,813);
+assert.equal(finalByID.size,813);
+for(const r of db.records.filter(r=>r.gemma)){
+ assert.equal(r.summary,finalByID.get(r.id),r.id);
+ assert(!/\bthis bill would\b|…|<[^>]+>|\n/i.test(r.summary),r.id);
+ assert.notEqual(r.summary,r.evidence,r.id);
+}
 assert.equal(count(r=>r.kind==='law'),915);
 assert.equal(count(r=>r.direct),894);
 assert.equal(count(r=>r.kind==='provision'),97);

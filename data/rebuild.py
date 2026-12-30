@@ -1,5 +1,5 @@
 """Rebuild src/data.json from the December 2026 snapshot and editorial notes."""
-import re,collections,json,datetime,gzip,os
+import re,collections,json,datetime,gzip,os,hashlib
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 with gzip.open('source.json.gz','rt',encoding='utf-8') as f:
@@ -9,6 +9,29 @@ laws=data['laws']
 meta={(y,c):record for y,c,*record in data['meta']}
 facts={(y,c):s for y,c,s in data['facts']}
 db=data['digests']
+def apply_reviews(records):
+ """Refuse missing, duplicate or stale reviews. Preserve the source excerpts."""
+ pending={r['id']:r for r in records if not r['plain']}
+ if len(pending)!=813:
+  raise ValueError('Unexpected set of unedited laws. Check the snapshot and review list.')
+ for line in Path('../summaries/reviewed.jsonl').read_text(encoding='utf-8').splitlines():
+  review=json.loads(line)
+  key=review['id']
+  if key not in pending:
+   raise ValueError('Duplicate or unexpected review for '+key)
+  record=pending.pop(key)
+  clauses=db[key.split('-',1)[1]][1]
+  digest=hashlib.sha256('\n'.join(clauses).encode()).hexdigest()
+  if digest!=review['sourceHash']:
+   raise ValueError('Legislative digest changed. Review again for '+key)
+  text=review['summary']
+  if (not text.strip() or review['decision'] not in ('edited','accepted')
+      or not review['reviewer'] or not review['draftHash']):
+   raise ValueError('Incomplete review for '+key)
+  record.update(plain=True,gemma=True,summary=text)
+ if pending:
+  raise ValueError('Missing reviews for '+', '.join(pending))
+
 start=re.compile(r'(?i)\b(?:operative(?: on)?|commenc(?:e|es|ing)(?: on)?|starting(?: on)?|as of|(?:and|or) after|beginning(?: on)?|effective(?: on)?|from) January 1, 2027')
 def load_notes(name):
  d={}
@@ -143,6 +166,7 @@ def main():
   out.append(item)
  k='WAGE';t,group,name,summary,tags=hot[k]
  out.append(dict(id="2027-WAGE",bill='DIR',year=2027,chapter=0,kind='rate',author='Department of Industrial Relations',official='California minimum wage for 2027',url='https://www.dir.ca.gov/DIRNews/2026/2026-106.html',evidence='The California Department of Industrial Relations announced the statewide hourly rate for 2027. Higher local or industry minimums may apply. The department also lists specific conditions for agricultural workers and the salary threshold for certain overtime exemptions.',dates=[],codes=['LAB 1182.12'],scope='minimum wage',effective='January 1, 2027',direct=False,title=name,summary=summary,topic=t,groups=group,tags=tags,priority=3,plain=True))
+ apply_reviews(out)
  out.sort(key=lambda x:(x.get('priority',999),x['title'].lower()))
  assert len(set(x['id'] for x in out))==len(out)
  for r in out:
