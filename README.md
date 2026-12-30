@@ -119,16 +119,16 @@ An explicit `node tests/webgpu.cjs E2B` or `node tests/webgpu.cjs E4B` starts a 
 
 ## Deploy to Vercel
 
+Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates [California Laws to Know](https://california-laws-to-know.vercel.app/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
+
 Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build reads the checked-in files in `src/`. The two public files are the self-contained directory and a custom 404 page. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
-Run the following from a checkout with the Vercel CLI installed and signed in to the project account. The last command publishes to production.
+After editing the site, run `python3 build.py` and commit the rebuilt `index.html` alongside the source changes to keep the offline copy in sync. To check the production files locally, run the following before pushing.
 
 ```sh
 python3 build.py --vercel
 cmp index.html dist/index.html
-vercel link --project california-laws-to-know
-vercel deploy --prod --dry
-vercel deploy --prod
+node tests/check.cjs
 ```
 
 Set `QA_URL` to the production origin when running `node tests/qa.cjs` to check the hosted guide. Without that variable, the test uses the local HTML file.
