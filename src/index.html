@@ -11,7 +11,7 @@
 <div class="wrap" id="startupFallback">
   <h1 tabindex="-1">California Laws to Know</h1>
   <p>The interactive directory couldn’t open. The text version lets you browse the January 1 changes without JavaScript.</p>
-  <a class="primary" href="https://california-laws-to-know.vercel.app/laws.html">Open the text version</a>
+  <a class="primary" href="https://guide.california-laws-to-know.workers.dev/laws.html">Open the text version</a>
   <a href="https://leginfo.legislature.ca.gov/faces/home.xhtml">California Legislative Information</a>
 </div>
 <script>/*RECOVERY*/</script>
@@ -58,7 +58,7 @@
 <span>Records checked <time datetime="2026-12-29">December 29, 2026</time></span>
 <a href="#help" aria-haspopup="dialog" aria-controls="helpGuide">Help</a>
 <button class="action" id="scopeBottom">Sources and dates</button>
-<a id="textVersion" href="https://california-laws-to-know.vercel.app/laws.html">Text version</a>
+<a id="textVersion" href="https://guide.california-laws-to-know.workers.dev/laws.html">Text version</a>
 <a href="#about-this-guide" aria-haspopup="dialog" aria-controls="credits">Credits and privacy</a>
 <a href="#brand">Back to top</a>
 </div></footer>
@@ -71,7 +71,7 @@
 <p>This guide provides general information only. It does not give legal advice or create an attorney–client relationship. Summaries and AI answers can miss exceptions or get dates wrong.</p>
 <p>Records were checked on December 29, 2026. A law can take effect before a rule applies. Check the official text for amendments, deadlines and exceptions. For advice about your situation, <a href="https://www.calbar.ca.gov/public/find-legal-professionals/find-lawyer-referral-service" target="_blank" rel="noopener noreferrer">find a lawyer through the State Bar of California</a>.</p>
 <h3>How this site was built</h3>
-<p><a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex</a> helped write and test the site. Python assembles the records into a single web page. JavaScript handles search and filters in your browser. The <a href="https://github.com/acarva203/california-laws-to-know" target="_blank" rel="noopener noreferrer">code and review records are on GitHub</a>. Vercel hosts the site.</p>
+<p><a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex</a> helped write and test the site. Python assembles the records into a single web page. JavaScript handles search and filters in your browser. The <a href="https://github.com/acarva203/california-laws-to-know" target="_blank" rel="noopener noreferrer">code and review records are on GitHub</a>. Vercel hosts the guide. Cloudflare serves the public address and keeps a copy of the text guide and help pages available during outages.</p>
 <p>Of the 1,013 entries, 200 kept their original summaries. Google’s Gemma 4 E2B drafted 813 more. OpenAI’s GPT-6 compared those drafts with the Legislative Counsel’s digests and edited them where needed. That automated review does not establish legal accuracy.</p>
 <h3>Sources and credits</h3>
 <p>The California silhouette uses the U.S. Census Bureau’s 2017 state boundaries from <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener noreferrer">US Atlas</a>. The colors come from <a href="https://www.ca.gov/" target="_blank" rel="noopener noreferrer">CA.gov</a>.</p>
@@ -82,7 +82,7 @@
 <h3 id="chatHow" tabindex="-1">AI answers and privacy</h3>
 <p><strong>Ask Gemma</strong> generates answers from matching entries on your device. Neither GPT nor a lawyer checks these replies before you see them. The assistant cannot look up later changes.</p>
 <p>Search and chat run in this browser. The site does not send your questions to a server or use analytics. Bookmarks stay in browser storage. Closing the assistant keeps the chat in this tab. Choose <strong>New chat</strong> or reload to clear it. Leave out private details.</p>
-<p>Opening the site, loading software and following links send ordinary web requests to the relevant providers. <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">Vercel’s privacy notice</a> covers the hosting service. External sites have their own policies.</p>
+<p>Opening the site, loading software and following links send ordinary web requests to the relevant providers. Read the privacy notices from <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a> and <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">Vercel</a>. External sites have their own policies.</p>
 <p>Your browser may save the public text directory, Help PDF and error pages so you can read them offline. These copies don’t include your searches, saved list or chats.</p>
 <p>When you load Gemma, jsDelivr supplies Google’s <a href="https://github.com/google-ai-edge/LiteRT-LM" target="_blank" rel="noopener noreferrer">LiteRT-LM</a> software. Hugging Face supplies <a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm" target="_blank" rel="noopener noreferrer">Gemma 4 E2B</a> or <a href="https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm" target="_blank" rel="noopener noreferrer">E4B</a> unless you choose a local model. These downloads use the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0 license</a>. WebGPU runs the model on your device. If you enable caching, model files may remain in browser storage after you close the tab.</p>
 </div></dialog>

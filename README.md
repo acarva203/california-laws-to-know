@@ -6,27 +6,27 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 ## Open the guide
 
-[Open California Laws to Know](https://california-laws-to-know.vercel.app/) or [try a direct link to AB 435](https://california-laws-to-know.vercel.app/#law/2025-AB435).
+[Open California Laws to Know](https://guide.california-laws-to-know.workers.dev/) or [try a direct link to AB 435](https://guide.california-laws-to-know.workers.dev/#law/2025-AB435).
 
-Choose [Help](https://california-laws-to-know.vercel.app/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://california-laws-to-know.vercel.app/help.pdf) covers the same steps, including how to read dates and check sources.
+Choose [Help](https://guide.california-laws-to-know.workers.dev/#help) at the top or bottom of the page to walk through a search. You can open the AB 435 example without losing your results. The [two-page PDF](https://guide.california-laws-to-know.workers.dev/help.pdf) covers the same steps, including how to read dates and check sources.
 
-The [text version](https://california-laws-to-know.vercel.app/laws.html) groups every entry by topic. It works without JavaScript. Use your browser’s Find command for a keyword or bill number. The same source records supply both versions.
+The [text version](https://guide.california-laws-to-know.workers.dev/laws.html) groups every entry by topic. It works without JavaScript. Use your browser’s Find command for a keyword or bill number. The same source records supply both versions.
 
 [Download the project ZIP](https://github.com/acarva203/california-laws-to-know/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. The guide works offline without installation. Choose one of 15 audiences under **Who’s affected?** or ask a question in English. On a phone, **All groups** shows the full set. A record can be useful to more than one group.
 
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
 - Search for `AB 2025`, `Senate Bill 1296` or `Chapter 572 2026`. For reused numbers you can add the year, as in `AB 1817 2022`.
 - Select **Filters** to jump back to the audience groups. Remove a filter beside the results or choose **Reset all**. If your question matches only entries outside the current filters, **Search all changes** keeps your question and widens the search.
-- [Ask Gemma](https://california-laws-to-know.vercel.app/#ask-gemma) opens the optional assistant. You can also start with a question from the search results or open a specific law and select **Ask Gemma** to focus on that entry.
+- [Ask Gemma](https://guide.california-laws-to-know.workers.dev/#ask-gemma) opens the optional assistant. You can also start with a question from the search results or open a specific law and select **Ask Gemma** to focus on that entry.
 - Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
 - On the hosted site, **Copy link** shares a single entry. Each link identifies the law by year and record ID, even when bill numbers repeat. Questions, filters and bookmarks stay out of the link. Use the browser Back button to return to the list.
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
 - The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
 
-## [About this guide](https://california-laws-to-know.vercel.app/#about-this-guide)
+## [About this guide](https://guide.california-laws-to-know.workers.dev/#about-this-guide)
 
-California Laws to Know is an independent project by [Aishwari Sirur](https://aishwari.vercel.app/), built and tested with help from [OpenAI Codex](https://openai.com/codex/). The site has no affiliation with the State of California. Vercel hosts the site, and GitHub hosts the code and editorial records.
+California Laws to Know is an independent project by [Aishwari Sirur](https://aishwari.vercel.app/), built and tested with help from [OpenAI Codex](https://openai.com/codex/). The site has no affiliation with the State of California. Vercel hosts the site. Cloudflare handles requests at the public address and serves recovery pages during outages. GitHub hosts the code and editorial records.
 
 The guide provides general information only. Using it does not give you legal advice or create an attorney–client relationship. A law can take effect before a requirement starts. Some provisions, exceptions and later changes may be missing. Check the official text. For individual advice, [find a lawyer through the State Bar of California](https://www.calbar.ca.gov/public/find-legal-professionals/find-lawyer-referral-service).
 
@@ -160,7 +160,7 @@ The integration and assistant UI tests simulate the runtime and avoid downloadin
 
 ## Deploy to Vercel
 
-Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates [California Laws to Know](https://california-laws-to-know.vercel.app/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
+Every push or merge to `main` on [GitHub](https://github.com/acarva203/california-laws-to-know) triggers a Vercel production build. A successful build updates the [Vercel site](https://california-laws-to-know.vercel.app/) and the [public guide](https://guide.california-laws-to-know.workers.dev/). The [branch rules](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled) in `vercel.json` keep automatic preview deployments off for other branches. Check [Vercel deployments](https://vercel.com/acarva203s-projects/california-laws-to-know/deployments) for the commit and build log.
 
 Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build publishes both directories, the Help PDF, the recovery pages and their service worker. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
 
@@ -175,6 +175,23 @@ node tests/check.cjs
 
 Set `QA_URL` to the production origin when running `node tests/qa.cjs` or `node tests/help.cjs` to check the hosted guide. Without that variable, both tests use the local HTML file.
 
+### Cloudflare in front of Vercel
+
+Share [guide.california-laws-to-know.workers.dev](https://guide.california-laws-to-know.workers.dev/). The `guide` Worker forwards public GET and HEAD requests to the fixed Vercel origin. Each successful Vercel deployment is visible through this address without a second build. Visitors who used the original address can still open it to find their saved laws. Browsers keep saved laws and offline files separate for each address.
+
+The Worker includes the error pages, text directory and PDF from its last deployment. A [missing URL](https://guide.california-laws-to-know.workers.dev/unknown/first-visit) returns the custom page with HTTP 404. For an upstream 500, 502, 503 or 504, the matching page keeps the original status. Other server errors use the 503 page with the original status. A connection failure returns 502 and a 10-second wait for response headers returns 504. Recovery responses have an `X-Guide-Recovery` header and are never cached by the HTTP cache.
+
+For a change to the proxy or its backup files, refresh the bundled copies from the repository root with an authorized Cloudflare account. [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/) runs the public build before deployment. The deployment uses the account’s existing Workers subdomain.
+
+```sh
+python3 build.py --vercel
+node tests/cloudflare.mjs
+npx wrangler@4 deploy --dry-run
+npx wrangler@4 deploy
+```
+
+Only the public guide and recovery files are involved. No DNS changes or paid bindings are required. The [Workers Free allowance](https://developers.cloudflare.com/workers/platform/pricing/) covers 100,000 requests per day across the account. Every request through this address invokes the Worker. If Cloudflare itself fails or the account runs out of daily requests, the Worker cannot serve the custom pages.
+
 ### Recovery pages
 
 The error pages and text directory share `src/standalone.html` and include their styles, artwork and navigation inline. Each works without the search app.
@@ -188,7 +205,7 @@ The error pages and text directory share `src/standalone.html` and include their
 | Connection lost | After a successful visit and cache installation, a failed navigation shows `offline.html` and offers the saved text directory. |
 | Server outage | The installed service worker can serve `500.html`, `502.html`, `503.html` or `504.html`. Other 5xx responses share the temporary outage page. The HTTP status stays intact. |
 
-Vercel reserves [custom platform error pages](https://vercel.com/docs/custom-error-pages) for Enterprise. A first visit during a server outage can therefore show Vercel’s own error. Offline access also depends on browser support and available storage.
+People using the [direct Vercel URL](https://california-laws-to-know.vercel.app/) bypass Cloudflare. Vercel can show its own [platform error](https://vercel.com/docs/custom-error-pages) on a first visit. Offline access depends on browser support and available storage.
 
 The service worker tries the network first for same-origin page navigations. Its versioned cache contains only the text directory, public recovery pages and Help PDF. It excludes queries, saved selections, chat history and models. On updates it removes only earlier caches belonging to this directory.
 
