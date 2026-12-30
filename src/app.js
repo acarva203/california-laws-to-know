@@ -122,25 +122,27 @@ async function copyLaw(id){
   field.value=url;field.focus();field.select();
  }
 }
+const lawNotes={
+ '2026-AB2067':'The digest lists an earlier date. Section 1 of the enacted law sets July 1, 2032, as the end date for these bidding rules.',
+ '2025-AB435':'Check all five points. The child sits all the way back, knees bend at the edge, the shoulder belt crosses the chest and shoulder away from the neck, the lap belt sits low against the thighs, and the child can stay that way for the whole trip.',
+ '2026-AB1709':'The court status of online safety laws can change. This entry reflects the enacted text only.'
+};
 function view(r,focusCoverage=false){
  const detail=$('detail');const law=r.kind==='law';const money=r.kind==='rate';
  let evidence=law?'Legislative Counsel’s digest':money?'State wage announcement':r.codes.length?'January provisions in the state code':'Legislative Counsel’s digest';
  let cited=r.codes.slice(0,6).map(s=>{const [c,v]=s.split(' ');return tabLink('https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode='+c+'&sectionNum='+v+'.',c+' § '+v)}).join(' · ');
  const when=law?'Effective January 1, 2027':money?'New rate on January 1, 2027':'January 1, 2027 provision';
  const detailText=law?((r.direct?'The state code records this effective date.':'The chapter record and the regular state schedule give this date.')+' Individual requirements may start later.'):money?'Check local and industry rates for your workplace.':'The law took effect on '+r.effective+'. A specific rule or transition is tied to January 1, 2027. Check the text for conditions.';
- const extra={
- '2026-AB2067':'The digest lists an earlier date. Section 1 of the enacted law sets July 1, 2032, as the end date for these bidding rules.',
- '2025-AB435':'Check all five points. The child sits all the way back, knees bend at the edge, the shoulder belt crosses the chest and shoulder away from the neck, the lap belt sits low against the thighs, and the child can stay that way for the whole trip.',
+ const extra=lawNotes[r.id]||{
  '2026-SB122':'See the '+tabLink('https://cdtfa.ca.gov/industry/retailers-and-purchasers-of-digital-products/','state guide to digital products')+' for examples and exemptions.',
- '2026-AB2646':'The '+tabLink('https://www.dir.ca.gov/DIRNews/2026/2026-106.html','state wage announcement')+' explains which agricultural jobs qualify.',
- '2026-AB1709':'The court status of online safety laws can change. This entry reflects the enacted text only.'
+ '2026-AB2646':'The '+tabLink('https://www.dir.ca.gov/DIRNews/2026/2026-106.html','state wage announcement')+' explains which agricultural jobs qualify.'
  }[r.id];
  detail.innerHTML='<div class="dialogHead">'+meta(r)+'<button data-close class="close" aria-label="Close">'+ic('x')+'</button></div><div class="inside prose">'+
  '<h2 id="detailTitle">'+esc(r.title)+'</h2>'+
  '<p>'+esc(r.summary)+'</p>'+(extra?'<p>'+extra+'</p>':'')+
  (r.gemma?'<p class="small">Gemma draft reviewed by GPT against the Legislative Counsel’s digest.</p>':'')+
  '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button>'+
- (hosted?'<button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'</div>'+
+ (hosted?'<button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'<button class="action" data-discuss="'+r.id+'">Ask Gemma</button></div>'+
  '<div class="small" id="copyStatus" role="status"></div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
  (r.dates.length?'<p>Other dates mentioned in the digest include '+esc(r.dates.join(' · '))+'. These can be deadlines, start dates or expirations.</p>':'')+
@@ -227,7 +229,7 @@ function render(){
  const active=[['q',q&&'“'+q+'”'],['book',book&&'Saved only'],['aud',audiences[aud]],['topic',topics[topic]],['kind',kind&&$('kind').selectedOptions[0].textContent]].filter(([,label])=>label);
  $('applied').hidden=!active.length&&!order;
  $('applied').innerHTML=active.map(([key,label])=>'<button data-remove="'+key+'"><span class="sr">Remove </span><span>'+esc(label)+'</span>'+ic('x')+'</button>').join('')+
-  '<button class="action" data-reset>Reset all</button>';
+  '<button class="action" data-reset>Reset all</button>'+(q?'<button class="action" data-ask-query>Ask Gemma</button>':'');
  results=search(q,{aud,topic,kind,saved:book?marks:null});
  if(order==='alpha')results.sort((a,b)=>a.title.localeCompare(b.title));
  if(order==='number')results.sort((a,b)=>a.bill.localeCompare(b.bill,'en',{numeric:true})||b.year-a.year);
@@ -253,7 +255,7 @@ $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
 $('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
 $('sources').onclick=$('scopeBottom').onclick=()=>show($('about'));
-$('settings').onclick=()=>show($('prefs'));
+$('settings').onclick=()=>openChat();
 $('saved').onclick=()=>{$('q').value='';change({q:'',aud:'',kind:'',topic:'',order:'',book:!state.book},true)};
 for(const id of ['order','kind','topic'])$(id).onchange=()=>change({[id]:$(id).value});
 document.addEventListener('click',e=>{
@@ -271,6 +273,8 @@ document.addEventListener('click',e=>{
  if(d.page){state.page=+d.page;paint();focusResults()}
  if(d.save)save(d.save);
  if(d.copy)copyLaw(d.copy);
+ if(d.discuss)openChat(byId.get(d.discuss));
+ if('askQuery' in d)openChat(null,state.q);
  if(d.details||d.coverage)openLaw(d.details||d.coverage,!!d.coverage);
 });
 all('dialog').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&e.target.getBoundingClientRect){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}}));
@@ -284,10 +288,10 @@ $('csv').onclick=()=>{
  toast('Exporting '+count(results.length)+(results.length===1?' change':' changes')+' to CSV');
 };
 function gpuUI(v,msg){
- mode=v;$('aiForm').hidden=v!=='off';$('loading').hidden=v!=='loading';$('mStatus').textContent=msg;
- $('sName').textContent=v==='ready'?'Gemma · '+size:v==='loading'?'Loading Gemma':'Search settings';
+ mode=v;$('chatIntro').hidden=v!=='off';$('loading').hidden=v!=='loading';$('mStatus').textContent=msg;
+ $('sName').textContent=v==='loading'?'Loading Gemma':'Ask Gemma';
  $('settings').classList.toggle('on',v!=='off');
- $('enable').textContent=v==='ready'?'Turn off Gemma':v==='loading'?'Cancel loading':'Enable Gemma';
+ syncChat();
 }
 function clearFileError(){
  if($('file').hasAttribute('aria-invalid')){
@@ -298,7 +302,11 @@ $('file').onchange=clearFileError;
 $('size').onchange=()=>{clearFileError();$('fileRow').hidden=$('size').value!=='local';$('remember').hidden=$('size').value==='local'};
 $('enable').onclick=async()=>{
  if(mode==='loading'){loadController.abort();gpuUI('off','Loading cancelled. Offline search is active.');return}
- if(engine){rankController?.abort();const prior=engine;engine=null;gpuUI('off','Offline search is active.');render();try{await prior.close()}catch{}return}
+ if(engine){
+  rankController?.abort();clearChat();const prior=engine;engine=null;
+  $('file').value='';gpuUI('off','Offline search is active.');render();
+  try{await gpuJobs.get(prior);await prior.close()}catch{}return
+ }
  let file=$('size').value==='local'?$('file').files[0]:null;
  if($('size').value==='local'&&(!file||!file.name.toLowerCase().endsWith('.litertlm'))){
   gpuUI('off','Select a .litertlm model file first.');$('file').setAttribute('aria-invalid','true');$('file').focus();return
@@ -309,7 +317,10 @@ $('enable').onclick=async()=>{
  try{
   const e=await gemmaLoad(file?'E2B':size,c.signal,p=>{if(c.signal.aborted)return;$('loading').value=p;$('mStatus').textContent=p>=100?'Starting Gemma on the GPU…':'Loading Gemma · '+p+'%. You can keep browsing.'},file,$('cache').checked);
   if(c.signal.aborted){await e.close();return}
-  engine=e;gpuUI('ready','Gemma 4 · '+size+' is active on this device. You can close this window and search.');render();if(!$('prefs').open)toast('Gemma is ready')
+  engine=e;gpuUI('ready',size+' is active on this device.');
+  if(!$('prefs').open){render();toast('Gemma is ready')}
+  else if($('question').value.trim())sendQuestion();
+  else $('question').focus();
  }catch(err){
   if(c.signal.aborted)return;
   const why=/adapter|HTTPS|WebGPU browser/i.test(err.message)?err.message.slice(0,115):'Check your connection, available memory and WebGPU support.';
@@ -318,4 +329,4 @@ $('enable').onclick=async()=>{
  }
 };
 const fit=()=>{$('q').placeholder=innerWidth<=360?'What about renters?':innerWidth<=480?'What changes for renters?':'Does my child need a booster seat?'};
-fit();window.addEventListener('resize',fit);render();readLawLink();
+fit();window.addEventListener('resize',fit);render();readLawLink();initChat();

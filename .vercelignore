@@ -8,6 +8,7 @@
 !/src/app.js
 !/src/search.js
 !/src/gemma.js
+!/src/assistant.js
 !/src/coverage.js
 !/src/style.css
 !/src/data.json

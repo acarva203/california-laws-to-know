@@ -21,15 +21,26 @@ const gemmaPick = (answer, n) => {
  const a=match[1].toUpperCase();
  return a==='X'?-1:a.charCodeAt(0)-65<n?a.charCodeAt(0)-65:-2;
 };
-async function chooseLaw(engine,q,items,signal){
- const session=await engine.createConversation({systemMessage:instruction,thinkingConfig:{enableThinking:false},sessionConfig:{maxOutputTokens:8,samplerParams:{type:3}}});
- const cancel=()=>session.cancel();
- try{
+// Search and chat share one GPU engine. Finish releasing a conversation before
+// starting another, including when a user cancels midway through generation.
+const gpuJobs=new WeakMap();
+function generateText(engine,systemMessage,prompt,maxOutputTokens,signal){
+ const job=(gpuJobs.get(engine)||Promise.resolve()).then(async()=>{
   signal.throwIfAborted();
-  signal.addEventListener("abort",cancel,{once:true});
-  const r=await session.sendMessage(makePrompt(q,items));
-  const answer=typeof r.content==='string'?r.content:(r.content||[]).map(c=>c.type==='text'?c.text:'').join('');
-  return gemmaPick(answer,items.length);
- }finally{signal.removeEventListener('abort',cancel);await session.close()}
+  const session=await engine.createConversation({systemMessage,thinkingConfig:{enableThinking:false},sessionConfig:{maxOutputTokens,samplerParams:{type:3}}});
+  const cancel=()=>session.cancel();
+  try{
+   signal.throwIfAborted();
+   signal.addEventListener('abort',cancel,{once:true});
+   const r=await session.sendMessage(prompt);
+   signal.throwIfAborted();
+   return (typeof r.content==='string'?r.content:(r.content||[]).map(c=>c.type==='text'?c.text:'').join('')).trim();
+  }finally{signal.removeEventListener('abort',cancel);await session.close()}
+ });
+ gpuJobs.set(engine,job.catch(()=>{}));
+ return job;
+}
+async function chooseLaw(engine,q,items,signal){
+ return gemmaPick(await generateText(engine,instruction,makePrompt(q,items),8,signal),items.length);
 }
 if(typeof module!=='undefined')module.exports={instruction,makePrompt,gemmaPick};

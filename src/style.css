@@ -34,7 +34,8 @@ h1 { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1.12 }
 header p { margin-top: 6px; font-size: 1rem }
 header nav { gap: 24px; font-size: .875rem }
 header button, #csv, .action { min-height: 36px; text-decoration: underline; white-space: nowrap }
-#saved[aria-pressed=true], #settings.on { font-weight: 700 }
+#saved[aria-pressed=true], #settings { font-weight: 700 }
+#settings.on { text-decoration-thickness: 2px }
 .searchBar { position: sticky; top: 0; z-index: 3; background: #fff; padding: 7px 0 12px }
 .searchBar .line { font-size: .875rem; padding-bottom: 5px; gap: 8px }
 .searchBar label { font-weight: 600 }
@@ -145,13 +146,42 @@ body:has(dialog[open]) { overflow: hidden }
 details { margin-top: 16px }
 summary { font-weight: 600; padding-block: 6px }
 details p { white-space: pre-line; font-size: .94rem }
-#prefs { width: min(530px, 100% - 32px) }
-#aiForm { margin: 16px 0 }
-#aiForm label { display: block; font-size: .94rem; margin: 10px 0 }
+#prefs { width: min(610px, 100% - 32px) }
+#chatPanel { display: flex; flex-direction: column; padding-block: 18px 22px }
+#aiForm { margin: 18px 0 14px }
+#aiForm label { display: block; font-size: .94rem; margin: 9px 0 }
+#aiForm label[for=size], #chatForm label, #examples p { font-size: .9rem; font-weight: 600 }
 #file, #size { display: block; width: 100%; margin: 4px 0; font-size: 1rem; accent-color: #000 }
-#size { padding: 8px; border: 1px solid }
+#size { padding: 10px; border: 1px solid }
 #cache { width: 16px; height: 16px; vertical-align: middle; margin: 0 6px 2px 0 }
-.modelStatus { padding-top: 15px; border-top: 1px solid #ccc; font-weight: 600 }
+.modelStatus { padding-top: 12px; border-top: 1px solid #ccc; font-weight: 600 }
+.modelActions { font-size: .9rem; margin-top: 14px }
+#chatPanel:not([data-mode=off]) .modelStatus { border: 0; padding: 0 }
+#chatPanel[data-mode=ready] { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px }
+#chatPanel[data-mode=ready] .modelActions { margin: 0; font-size: .86rem }
+#chatScope, #conversation, #chatForm { grid-column: 1 / -1; min-width: 0 }
+#chatScope { font-size: .9rem; margin-top: 10px; font-weight: 600 }
+#conversation { border-block: 1px solid; margin: 10px 0 0 }
+#examples { padding: 18px 0 }
+#suggestions { margin-top: 6px }
+#suggestions button { display: block; font-size: .96rem; white-space: normal; text-align: left; padding: 5px 0; min-height: 39px }
+#messages { max-height: min(42dvh, 445px); overflow: auto; position: relative; overscroll-behavior: contain; scrollbar-gutter: stable }
+.turn { padding: 0 10px 16px 0; font-size: .98rem }
+.turn + .turn { border-top: 1px solid #bbb }
+.turn h3 { font-size: .875rem; margin: 16px 0 3px }
+.turn p { white-space: pre-wrap; overflow-wrap: anywhere }
+.turn ul { padding: 0; margin: 12px 0 0; list-style: none; font-size: .875rem }
+.turn li + li { margin-top: 8px }
+#chatStatus:not(:empty) { margin-bottom: 14px; font-weight: 600 }
+#chatForm { margin-top: 14px }
+.compose { display: flex; margin: 4px 0 10px; border: 1px solid }
+.compose:focus-within { outline: 1px solid }
+#question { flex: 1; min-width: 0; resize: vertical; min-height: 46px; max-height: 24dvh; font: inherit; line-height: 1.4; color: inherit; border: 0; border-radius: 0; padding: 10px; outline: 0 }
+#question::placeholder { color: #555; opacity: 1 }
+#sendChat:focus-visible { outline-color: #fff; outline-offset: -5px }
+#sendChat:disabled { opacity: 1; background: #555; border-color: #555 }
+#chatPrivacy, #aiForm .small { color: #444; line-height: 1.4 }
+#chatPanel[data-mode=loading] .modelActions { margin-top: 10px }
 progress { width: 100%; display: block }
 .toast { position: fixed; z-index: 10; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; background: #000; color: #fff; font-size: .94rem; max-width: 90vw }
 
@@ -202,6 +232,15 @@ progress { width: 100%; display: block }
   .primary, .light { padding-inline: 13px; font-size: .91rem }
 }
 @media (max-width: 480px) {
+  #prefs { width: calc(100% - 20px); max-height: 96dvh }
+  #chatPanel { padding: 14px }
+  #chatPanel[data-mode=ready] { display: flex; align-items: stretch }
+  #chatPanel[data-mode=ready] .modelActions { justify-content: space-between }
+  #messages { max-height: 40dvh }
+  #conversation { margin-top: 5px }
+  #chatScope { margin: 6px 0 }
+  #chatPanel .small { font-size: .82rem }
+  .turn { font-size: .945rem }
   #groups { justify-content: space-between; gap: 0 8px }
   #groups.all { grid-template-columns: repeat(2, 1fr) }
   .controls { justify-content: space-between; gap: 0 7px }

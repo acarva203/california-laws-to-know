@@ -16,7 +16,7 @@
   <nav aria-label="Directory tools">
     <button id="sources">Sources</button>
     <button id="saved" aria-pressed="false">Saved (<span id="nSaved">0</span>)</button>
-    <button id="settings" aria-label="Search settings and Gemma WebGPU"><span id="sName">Search settings</span></button>
+    <button id="settings" aria-haspopup="dialog" aria-controls="prefs"><span id="sName">Ask Gemma</span></button>
   </nav>
 </header>
 <main>
@@ -59,19 +59,42 @@
 <h3>How to read a result</h3><p>An effective date tells you when a statute takes legal effect. An operative date tells you when a particular rule starts to apply. Other dates may be deadlines or expiration dates. Open the official text to check conditions, exceptions and later amendments. Court rulings can affect enforcement.</p>
 <p>All 1,013 entries have plain-language summaries. We kept the 200 original summaries. Gemma 4 drafted the other 813, and GPT reviewed each against the Legislative Counsel’s digest and edited where needed. These short summaries highlight a change and may omit exceptions. AI can make mistakes. Open a law to read its source excerpt and check the official text.</p>
 <p>We use topic and audience labels to help you browse. Some labels come from keyword matching and may miss people who are affected. Several groups can share one entry.</p>
-<p>Search ranks matching words and related terms on your device. Optional Gemma search can select a top result from a short list. Results are for general information only. This guide excludes local ordinances, most regulations and federal laws. It cannot determine your legal rights.</p>
+<p>Search ranks matching words and related terms on your device. Optional Gemma 4 can select a top result and answer questions using matching directory records. It cannot check live updates. Generated answers can be wrong. Check the official sources before relying on a reply.</p>
+<p>Results are for general information only. This guide excludes local ordinances, most regulations and federal laws. It cannot determine your legal rights.</p>
 </div></dialog>
-<dialog id="prefs" aria-labelledby="prefsTitle"><div class="dialogHead"><h2 id="prefsTitle">Search settings</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div>
-<div class="inside prose"><p>Search works offline with everyday words, related terms and bill numbers.</p>
-<h3>Use Gemma 4 on this device</h3><p>Optional AI can pick the closest match from up to six search results. It runs in your browser using WebGPU. The directory supplies the text and citations. These are standard Gemma models. This browser runs them for search only.</p>
+<dialog id="prefs" aria-labelledby="prefsTitle">
+<div class="dialogHead"><h2 id="prefsTitle">Ask Gemma 4</h2><button class="close" data-close data-icon="x" aria-label="Close"></button></div>
+<div class="inside" id="chatPanel">
+<div id="chatIntro">
+<p>Ask about California’s January 1, 2027 changes. Gemma answers from this guide and links to official sources. It can’t check for updates.</p>
 <div id="aiForm"><label for="size">Model</label><select id="size"><option value="E2B">Gemma 4 E2B · 2.39 GB</option><option value="E4B">Gemma 4 E4B · 3.36 GB</option><option value="local">Local .litertlm model</option></select>
 <label id="fileRow" hidden>Choose a WebGPU-compatible LiteRT-LM file<input id="file" type="file" accept=".litertlm" aria-describedby="mStatus"></label>
 <label id="remember"><input type="checkbox" id="cache"> Cache the model if supported by this browser</label>
-<p class="small">Enabling loads the runtime from jsDelivr and the selected public model from Hugging Face, unless you choose a local model file. Questions stay on your device. Allow several GB of available memory. Without caching, the model downloads again next session.</p></div>
-<div class="modelStatus" role="status"><span id="mStatus">Offline search is active.</span><progress hidden id="loading" aria-label="Loading Gemma" max="100"></progress></div><div class="modelActions"><button id="enable" class="primary">Enable Gemma</button><button class="action" data-close>Done</button></div>
+<p class="small">WebGPU needs several GB of memory. Software loads from jsDelivr. Models come from Hugging Face or a local file. Without caching, the model downloads again next time.</p></div>
+</div>
+<div class="modelStatus" role="status"><span id="mStatus">Directory search works without a download.</span><progress hidden id="loading" aria-label="Loading Gemma" max="100"></progress></div>
+<div class="modelActions">
+  <button class="action" id="newChat" hidden>New chat</button>
+  <button id="enable" class="primary">Load Gemma</button>
+  <button class="action" id="directorySearch">Use directory search</button>
+</div>
+<div id="chatScope" hidden></div>
+<div id="conversation" hidden>
+  <div id="examples"><p>Try a question</p><div id="suggestions"></div></div>
+  <div id="messages" role="log" aria-label="Conversation" aria-relevant="additions" tabindex="0"></div>
+  <p role="status" id="chatStatus" class="small"></p>
+</div>
+<form id="chatForm">
+  <label for="question">Your question</label>
+  <div class="compose">
+    <textarea id="question" rows="2" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="chatPrivacy" placeholder="What changes for renters?"></textarea>
+    <button type="submit" id="sendChat" class="primary" hidden>Send</button>
+  </div>
+  <p class="small" id="chatPrivacy">Questions stay in this tab. AI can make mistakes. Check the official text before relying on an answer.</p>
+</form>
 </div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script id="data" type="application/json">/*DATA*/</script>
 <script id="reporting" type="application/json">/*COVERAGE*/</script>
-<script>/*SEARCH*/</script><script>/*GEMMA*/</script><script>/*REPORTING*/</script><script>/*APP*/</script>
+<script>/*SEARCH*/</script><script>/*GEMMA*/</script><script>/*REPORTING*/</script><script>/*ASSISTANT*/</script><script>/*APP*/</script>
 </body></html>
