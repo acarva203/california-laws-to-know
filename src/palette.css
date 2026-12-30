@@ -1,0 +1,19 @@
+/* CA.gov colors shared by the directory and the missing-page view. */
+:root {
+  --ink: #3b3a48;
+  --heading: #023a53;
+  --blue: #046b99;
+  --gold: #fdb81e;
+  --secondary: #555;
+  --line: #ccc;
+  color-scheme: light;
+  color: var(--ink);
+  background: #fff;
+  accent-color: var(--blue);
+}
+::selection { color: #fff; background: var(--ink) }
+h1, h2, h3, header #brand { color: var(--heading) }
+a { color: var(--blue) }
+.primary { color: #fff; background: var(--blue); text-decoration: none }
+.primary:hover { background: var(--heading); text-decoration: underline }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }

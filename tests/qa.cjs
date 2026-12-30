@@ -21,6 +21,18 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
  const mark=page.locator('#brand svg[aria-hidden=true]');
  const footerMark=page.locator('footer svg[aria-hidden=true]');
  assert.equal(await mark.locator('path').getAttribute('d'),await footerMark.locator('path').getAttribute('d'));
+ const css=(sel,prop)=>page.locator(sel).first().evaluate((el,key)=>getComputedStyle(el)[key],prop);
+ const checkPalette=async()=>{
+  assert.equal(await css('#brand','color'),'rgb(2, 58, 83)');
+  assert.equal(await css('#brand polygon','fill'),'rgb(253, 184, 30)');
+  assert.equal(await css('.search','backgroundColor'),'rgb(4, 107, 153)');
+  assert.equal(await css('.search','color'),'rgb(255, 255, 255)');
+ };
+ await checkPalette();
+ assert.equal(await css('.directory','borderTopColor'),await css('#brand polygon','fill'));
+ assert.equal(await css('header nav a','color'),await css('.search','backgroundColor'));
+ assert.equal(await css('.record h3 button','color'),await css('#brand','color'));
+ assert.equal(await css('.record p','color'),'rgb(59, 58, 72)');
  assert.equal(await page.title(),'California Laws to Know · January 1, 2027');
  const shot=async n=>await page.screenshot({path:n+'.png',animations:'disabled'});
  for (let w of [1370,390,320,336,337,360,370,414,449,450,480,481,639,640,740,745,768,780,820,840,915,916,960,1024,1079,1080,1120,1121,1150,1190,1250,1500,1900]){
@@ -45,6 +57,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   assert(await icon.evaluate(el=>el.getBBox().width>0 && el.getBBox().height>0),label);
   await icon.click();
   assert.equal(await groups.locator('[aria-pressed=true]').getAttribute('data-aud'),id);
+  assert.equal(await css('.audBtn[aria-pressed=true]','textDecorationLine'),'underline');
   assert.equal(await txt('#total'),records.filter(r=>!id||r.groups.includes(id)).length.toLocaleString('en-US'));
  }
  for(const width of [320,390,480,481,639,640,740]){
@@ -252,6 +265,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
   assert.match(await txt('#detailTitle'),/booster seat/i);
   const bad=await page.goto(new URL('missing-page',root).href);
   assert.equal(bad.status(),404);
+  await checkPalette();
   assert.equal(await page.getAttribute('link[rel="icon"]','href'),favicon);
   assert(await page.locator('header a svg').isVisible());
   await page.click('a.search');await page.waitForSelector('#q');

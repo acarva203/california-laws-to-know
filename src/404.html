@@ -7,25 +7,25 @@
   <title>Page not found · California Laws to Know</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,/*FAVICON*/">
   <style>
-    body { margin: 0; font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #000; background: #fff }
+    /*PALETTE*/
+    body { margin: 0; font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif }
     main { width: min(1000px, 100% - 40px); margin: 36px auto }
-    a { color: inherit; text-underline-offset: .2em }
-    header { padding-bottom: 24px; border-bottom: 1px solid }
+    a { text-underline-offset: .2em }
+    header { padding-bottom: 24px; border-bottom: 3px solid var(--gold) }
     header a { display: inline-flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; text-decoration: none }
     header svg { height: 34px; flex: none }
     h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); letter-spacing: -.04em; line-height: 1.15; margin: 50px 0 0 }
     p { max-width: 55ch }
-    .search { display: inline-block; color: #fff; background: #000; padding: 12px 20px; margin-top: 8px; font-weight: 600; text-decoration: none }
+    .search { display: inline-block; padding: 12px 20px; margin-top: 8px; font-weight: 600 }
     a:hover { text-decoration: underline }
-    a:focus-visible { outline: 2px solid #000; outline-offset: 4px }
   </style>
 </head>
 <body>
   <main>
-    <header><a href="/"><!--STATE_MARK-->California Laws to Know</a></header>
+    <header><a id="brand" href="/"><!--STATE_MARK-->California Laws to Know</a></header>
     <h1>We couldn’t find that page</h1>
     <p>Try a question, topic or bill number to find a change taking effect on January 1, 2027.</p>
-    <a class="search" href="/#q">Search the directory</a>
+    <a class="primary search" href="/#q">Search the directory</a>
   </main>
 </body>
 </html>

@@ -78,7 +78,9 @@ Edit `src/coverage.json` alongside `src/data.json`. The `sources` object holds t
 
 Match the session and subject before adding a link. Bill numbers repeat and amendments can change a bill’s purpose. For example, the 2022 and 2026 versions of AB 2496 cover different subjects. The `check` field records the match basis. A legislative hyperlink uses `session`, a matching bill and chapter use `chapter`, and a bill number with subject context uses `bill-topic`. Retrospective references to earlier sessions use `prior-session`. Individually selected links use `reviewed`. A reference can include `earlier` for pre-enactment coverage and a `page` or `text` field for navigation. Check for republished copies and superseded proposals. Run the build and tests after editing. The tests check record and source relationships offline. They do not audit the publishers’ conclusions or guarantee future availability.
 
-## Artwork and subject icons
+## Palette, artwork and icons
+
+The directory and 404 page share the [CA.gov](https://www.ca.gov/) colors in `src/palette.css`. Navy headings, blue actions and charcoal body text sit on white. Gold accents the star and the rule above results. See the [California State Web Template color guide](https://template.webstandards.ca.gov/visual-design/color.html).
 
 The California silhouette and star use the [US Atlas](https://github.com/topojson/us-atlas) mainland outline. The smaller browser tab version uses fewer points along the coast. The SVGs in `src/` include the original license notices.
 
@@ -136,7 +138,7 @@ node training/dataset.cjs
 python3 training/train.py --check
 ```
 
-`src/index.html` is a template. `build.py` inlines the scripts, CSS and data. The black-and-white layout uses system fonts. `data/featured.txt` and `data/earlier.txt` contain pipe-separated editorial fields for bill key, topic, audiences, title, summary and optional search terms. Review the rebuilt data and update counts in the page, tests and audit when making changes.
+`src/index.html` is a template. `build.py` inlines the scripts, CSS and data. The site uses system fonts. `data/featured.txt` and `data/earlier.txt` contain pipe-separated editorial fields for bill key, topic, audiences, title, summary and optional search terms. Review the rebuilt data and update counts in the page, tests and audit when making changes.
 
 Edit the web and print instructions in `src/help.html`. The `data-print-page` attribute groups topics by page for printing. With ReportLab 4 installed, run `python3 tools/build_help_pdf.py` and then `python3 build.py`. Check both pages and commit the updated `help.pdf` and `index.html`. The normal site build uses the checked-in PDF and only needs the Python standard library.
 

@@ -16,6 +16,7 @@ def page(name):
     # Keep both icons available offline without starting a server.
     favicon = b64encode((root / 'src/favicon.svg').read_bytes()).decode('ascii')
     return (read(name).replace('<!--STATE_MARK-->', read('california.svg').strip())
+            .replace('/*PALETTE*/', read('palette.css'))
             .replace('/*FAVICON*/', favicon))
 
 help_pdf = (root / 'help.pdf').read_bytes()

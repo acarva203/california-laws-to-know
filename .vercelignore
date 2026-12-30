@@ -17,6 +17,7 @@
 !/src/gemma.js
 !/src/assistant.js
 !/src/coverage.js
+!/src/palette.css
 !/src/style.css
 !/src/data.json
 !/src/coverage.json
