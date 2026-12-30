@@ -13,6 +13,7 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 - Try “What changes for renters?”, “Does my child still need a booster seat?” or “How much will I make per hour?”
 - Search for `AB 2025`, `Senate Bill 1296` or `Chapter 572 2026`. For reused numbers you can add the year, as in `AB 1817 2022`.
 - Select **Filters** to jump back to the audience groups. Remove a filter beside the results or choose **Reset all**. If your question matches only entries outside the current filters, **Search all changes** keeps your question and widens the search.
+- [Ask Gemma](https://california-laws-to-know.vercel.app/#ask-gemma) opens the optional assistant. You can also start with a question from the search results or open a specific law and select **Ask Gemma** to focus on that entry.
 - Choose **New laws** under **All types** for the 915 regular-schedule chapters. Use **Earlier laws** for 97 January provisions or **Wage rate** for the separate announcement.
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
 - On the hosted site, **Copy link** shares a single entry. Each link identifies the law by year and record ID, even when bill numbers repeat. Questions, filters and bookmarks stay out of the link. Use the browser Back button to return to the list.
@@ -69,9 +70,13 @@ Match the session and subject before adding a link. Bill numbers repeat and amen
 
 ## Search and optional WebGPU
 
-Offline search normalizes terms, resolves bill numbers, recognizes common phrasings, corrects some misspellings, filters the records and scores terms by field and rarity. It returns related records. No generated legal advice is presented.
+Offline search normalizes terms, resolves bill numbers, recognizes common phrasings, corrects some misspellings, filters the records and scores terms by field and rarity. It returns related records and works without AI.
 
-**Search settings** can load the instruction-tuned [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/main) or [E4B](https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/tree/main) with [Google’s LiteRT-LM JavaScript API](https://github.com/google-ai-edge/LiteRT-LM/blob/main/js/packages/core/README.md). The runtime version and the two model revisions are pinned in `src/gemma.js`. The weights are separate downloads of about 2.39 GB or 3.36 GB. Allow several additional GB of working memory. No model is included or downloaded automatically.
+**Ask Gemma** can load the instruction-tuned [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/main) or [E4B](https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/tree/main) with [Google’s LiteRT-LM JavaScript API](https://github.com/google-ai-edge/LiteRT-LM/blob/main/js/packages/core/README.md). The runtime version and the two model revisions are pinned in `src/gemma.js`. The weights are separate downloads of about 2.39 GB or 3.36 GB. Allow several additional GB of working memory. No model is included or downloaded automatically.
+
+Enter a question, choose **Load Gemma and ask**, and check the official links below the reply. Try “What does SB 1296 change?” followed by “When does that start?” Use **Stop** to cancel a reply, **New chat** to clear the transcript and any selected law, or **Turn off Gemma** to clear the chat and release the model. Closing the dialog keeps the conversation in the current tab. Reloading clears it.
+
+The assistant searches the full directory independently of its filters. It supplies the question and up to three matching records to Gemma. A follow-up can reuse the last question and cited records. Starting from a law limits the conversation to that entry until **New chat**. Only the guide supplies clickable source URLs. The app checks citation numbers, bill IDs, figures and some date conflicts. If these checks fail it shows a labeled directory summary. These checks cannot establish legal accuracy. The assistant can misunderstand a question or miss an exception. It has no live legal updates. Always read the official text.
 
 When enabled, the runtime comes from jsDelivr. The selected public weights come from Hugging Face unless you select a compatible local GPU `.litertlm` file. The default is no persistent model cache. Optional caching depends on browser storage. Once loaded, model inference runs on the device. The app has no query API, analytics or server log of search text. Third-party hosts receive network requests to load software and weights. The local model option still loads the runtime over the network.
 
@@ -83,7 +88,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open [the guide](http://127.0.0.1:8765/) or [the model comparison page](http://127.0.0.1:8765/training/benchmark.html). Press Ctrl+C to stop the server. For a public static site only `index.html` is needed.
 
-Gemma can move one entry from the first six matches to the top. It runs for best-match queries with at least two candidates, skipping explicit bill or chapter identifiers. Only an in-range letter changes the order. X, invalid output, cancellation and failure leave the original records available. Text and citations always come from the snapshot.
+When enabled, Gemma can also move one entry from the first six search matches to the top. It runs for best-match queries with at least two candidates, skipping explicit bill or chapter identifiers. Only an in-range letter changes the order. X, invalid output, cancellation and failure leave the original records available. Search and chat share one WebGPU engine.
 
 ## Results and limits
 
@@ -113,9 +118,10 @@ Optional UI tests require Google Chrome and Playwright for Node. They write scre
 npm install --no-save playwright
 node tests/qa.cjs
 node tests/integration.cjs
+node tests/assistant.cjs
 ```
 
-An explicit `node tests/webgpu.cjs E2B` or `node tests/webgpu.cjs E4B` starts a **real multi-GB download** in temporary Chrome and checks the four fixed choices. Use the comparison page for the longer test.
+The integration and assistant UI tests simulate the runtime and avoid downloading a model. For a **real multi-GB download** in temporary Chrome, run `node tests/assistant-live.cjs E2B` for a conversation or `node tests/webgpu.cjs E2B` for four ranking choices. Either test also accepts `E4B`. Set `QA_URL` to the hosted site to test the live assistant.
 
 ## Deploy to Vercel
 
