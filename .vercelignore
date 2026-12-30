@@ -1,0 +1,14 @@
+/*
+!/vercel.json
+!/build.py
+!/src
+/src/*
+!/src/index.html
+!/src/404.html
+!/src/app.js
+!/src/search.js
+!/src/gemma.js
+!/src/coverage.js
+!/src/style.css
+!/src/data.json
+!/src/coverage.json

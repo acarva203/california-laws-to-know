@@ -1,6 +1,10 @@
 """Make a self-contained static directory using only Python's standard library."""
+import argparse
 from pathlib import Path
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--vercel', action='store_true', help='Build only the public site in dist/')
+options = parser.parse_args()
 root = Path(__file__).resolve().parent
 def read(name):
     return (root / 'src' / name).read_text(encoding='utf-8')
@@ -12,6 +16,13 @@ for key, name in [('STYLE','style.css'),('SEARCH','search.js'),('GEMMA','gemma.j
         value = value.replace('<', '\\u003c')
     html = html.replace('/*' + key + '*/', value)
 
-out = root / 'index.html'
+destination = root
+if options.vercel:
+    destination = root / 'dist'
+    destination.mkdir(exist_ok=True)
+    if any(p.name not in {'index.html', '404.html'} for p in destination.iterdir()):
+        raise SystemExit('Unexpected files in dist/. Use an empty output directory for deployment.')
+    (destination / '404.html').write_text(read('404.html'), encoding='utf-8')
+out = destination / 'index.html'
 out.write_text(html,encoding='utf-8')
 print('HTML',out.stat().st_size)

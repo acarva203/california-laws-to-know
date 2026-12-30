@@ -114,6 +114,22 @@ node tests/integration.cjs
 
 An explicit `node tests/webgpu.cjs E2B` or `node tests/webgpu.cjs E4B` starts a **real multi-GB download** in temporary Chrome and checks the four fixed choices. Use the comparison page for the longer test.
 
+## Deploy to Vercel
+
+Use the repository root as the Vercel project root. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) lives in `vercel.json`. It selects the Other preset, skips package installation, runs `python3 build.py --vercel` and serves `dist/`. The build reads the checked-in files in `src/`. The two public files are the self-contained directory and a custom 404 page. The [CLI upload list](https://vercel.com/docs/deployments/vercel-ignore) excludes the audits, training and review files, and local settings.
+
+Run the following from a checkout with the Vercel CLI installed and signed in to the project account. The last command publishes to production.
+
+```sh
+python3 build.py --vercel
+cmp index.html dist/index.html
+vercel link --project california-laws-to-know
+vercel deploy --prod --dry
+vercel deploy --prod
+```
+
+Set `QA_URL` to the production origin when running `node tests/qa.cjs` to check the hosted guide. Without that variable, the test uses the local HTML file.
+
 ## Fine-tuning experiment
 
 The tested LiteRT-LM WebGPU runtime serves a model for inference. It exposed no supported LoRA ranks on this run. The project contains no trained adapter. A browser cannot load the raw PEFT directory through the file picker.
