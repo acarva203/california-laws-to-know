@@ -26,6 +26,7 @@ The [text version](https://guide.california-laws-to-know.workers.dev/laws.html) 
 - Open a title for the effective date, source, other dates where available and the official text. The external links need a connection.
 - On the hosted site, **Full page** opens the standalone entry. **Copy link** shares its permanent URL without questions, filters or bookmarks. Earlier links like [#law/2025-AB435](https://guide.california-laws-to-know.workers.dev/#law/2025-AB435) still open a preview in the directory. Use the browser Back button to return to your results.
 - Open a publisher link directly from a card. Choose **more** for the rest of that law’s sources, or open its title for headlines, dates and the official text.
+- Choose **Report a correction** on an entry to send a private note about that law. The link at the bottom of the directory opens the [general form](https://guide.california-laws-to-know.workers.dev/corrections). Describe what looks wrong and add a source link if you have one. Leave out personal details. The form needs an internet connection but works without an account or JavaScript.
 - The bookmark stores record IDs in the current browser. Storage for files opened directly varies across browsers. The **Export CSV** button exports all matching pages as CSV.
 
 ## [About this guide](https://guide.california-laws-to-know.workers.dev/#about-this-guide)
@@ -77,6 +78,16 @@ For example, AB 435 links to [CalMatters](https://calmatters.org/health/2026/12/
 The detail view labels reporting, roundups, analysis and association guides separately. Some sources discuss proposals, the broader law or only one provision. Publication dates appear when available. The official link remains the reference for the enacted language. No publisher text beyond headlines and citation metadata is bundled. Some outlets require a subscription. Links can move and the snapshot does not update itself.
 
 Every bill has session-specific links to CalMatters Digital Democracy and LegiScan. Where available, a separate California Today index link opens the bill listing. Trackers, index listings and **Find news** searches are excluded from article counts. Opening **Find news** sends Google News a query based on the public record. It never sends the resident’s question. The local directory displays sources without contacting publishers or using a model. Text fragments and PDF page links depend on browser support.
+
+### Reviewing corrections
+
+The guide stores reports in a private Cloudflare inbox. Submissions do not create public GitHub issues, send email or automatically change the guide.
+
+1. Open [Durable Objects in Cloudflare](https://dash.cloudflare.com/?to=/:account/workers/durable-objects). Select the `CorrectionInbox` namespace for the `guide` Worker.
+2. Choose [Data Studio](https://developers.cloudflare.com/durable-objects/observability/data-studio/), select **Name** and enter `inbox`. You need Editor access to the Worker.
+3. Open the `reports` table. Sort by `received_utc` to see recent reports. The table is created when the object first starts. Check the report against the official text and treat links as unverified. Set `reviewed` to `1` when finished. Delete reports when they’re no longer needed.
+
+The form sends only the entry ID, description, optional source link and a random submission reference. The Worker looks up the entry title and permanent URL from the public directory. It uses Cloudflare’s rate limiter to slow repeated requests from the same IP. It does not store IP addresses in reports, fetch submitted links or provide a public way to read the inbox. A retry with the same form and text saves one report. The Worker keeps this route separate from Vercel, the offline cache and the GitHub timer.
 
 ### Weekly source checks
 
@@ -242,7 +253,11 @@ node tests/source-clock.mjs
 npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
 cloudflare/node_modules/.bin/wrangler deploy --dry-run --outdir .wrangler/clock-test
 node tests/source-clock-runtime.cjs .wrangler/clock-test
+node tests/corrections-runtime.cjs .wrangler/clock-test
+node tests/corrections-browser.cjs .wrangler/clock-test
 ```
+
+The form tests use disposable local storage. The browser check needs Playwright and Chrome. To verify links in production without submitting a report, run `QA_URL=https://guide.california-laws-to-know.workers.dev node tests/corrections-browser.cjs`.
 
 The local tests use a fake credential. No DNS changes or paid bindings are required. The [Workers Free allowance](https://developers.cloudflare.com/workers/platform/pricing/) covers 100,000 requests per day across the account. Every request through this address invokes the Worker. If Cloudflare itself fails or the account runs out of daily requests, the Worker cannot serve the custom pages.
 

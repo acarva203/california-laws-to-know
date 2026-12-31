@@ -14,6 +14,11 @@ def law_path(record):
     return '/laws/' + key + '/'
 
 
+def correction_link(record=None):
+    query = '?law=' + record['id'].lower() if record else ''
+    return f'<a href="{ORIGIN}/corrections{query}">Report a correction</a>'
+
+
 def metadata(title, description, path):
     url = ORIGIN + path
     return (f'<link rel="canonical" href="{url}">\n'
@@ -97,7 +102,8 @@ def law_page(shell, r, data, catalog, events, notes, icon):
         <h1>{heading}</h1>
         <p class="lead">{escape(r['summary'])}</p>{extra}
         <div class="actions">{link(r['url'], source, ' class="primary"')}
-          <a href="/#law/{r['id']}">Open in directory</a></div>
+          <a href="/#law/{r['id']}">Open in directory</a>
+          {correction_link(r)}</div>
       </div>
       <aside aria-label="Law details">
         <h2>{icon}{bill}</h2>
@@ -113,6 +119,7 @@ def law_page(shell, r, data, catalog, events, notes, icon):
       </div>
     </article>"""
     return (shell.replace('<!--INDEXING-->', metadata(title, r['summary'], law_path(r)))
+            .replace('<!--CORRECTION-->', correction_link(r))
             .replace('<!--TITLE-->', escape(title)).replace('<!--CONTENT-->', content))
 
 

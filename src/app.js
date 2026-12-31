@@ -79,6 +79,12 @@ const shortName={
  'Automobile Club of Southern California':'AAA guide','UC Berkeley Terner Center':'Terner Center',
  'Mortgage Professional America':'MPA','Courthouse News Service':'Courthouse News'
 };
+// Keep the current search, page and filters open. Only the public law ID travels.
+function correctionLink(r){
+ const url=new URL($('reportCorrection').href);
+ url.searchParams.set('law',r.id.toLowerCase());
+ return '<a class="correction" href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer">Report a correction<span class="sr"> for '+esc(r.bill)+' ('+r.year+'), opens in a new tab</span></a>';
+}
 function coverageLine(r){
  const {stories,resources,find}=coverage(r);
  let links=[];
@@ -94,7 +100,7 @@ function coverageLine(r){
   links.push(tabLink(find,'Find news'));
  }
  const label=!stories.length?'Bill info':stories.some(hasReporting)?'Coverage':stories.every(s=>s.type==='analysis')?'Analysis':(stories.length>1?'Guides':'Guide');
- return '<div class="coverageLine"><span>'+label+'</span>'+links.join('')+'</div>';
+ return '<div class="coverageLine"><span>'+label+'</span>'+links.join('')+correctionLink(r)+'</div>';
 }
 function coverageDetail(r){
  const {stories,resources,find}=coverage(r);
@@ -220,6 +226,7 @@ function view(r,focusCoverage=false){
  '<div class="detailActions"><a class="primary link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+(money?'State announcement':r.bill==='Prop 35'?'Read state code':'Official bill text')+ic('link')+'</a><button class="light" data-save="'+r.id+'"></button>'+
  (hosted?'<a class="action" href="'+lawPath(r.id)+'">Full page</a><button class="action" data-copy="'+r.id+'">Copy link</button>':'')+'<button class="action" data-discuss="'+r.id+'">Ask Gemma</button></div>'+
  '<div class="small" id="copyStatus" role="status"></div>'+
+ '<div class="small reportLine">'+correctionLink(r)+'</div>'+
  '<div class="facts"><p><strong>'+when+'</strong><br>'+esc(detailText)+'</p>'+
  calendarDetails(r)+
  '<p><b>'+esc(r.author)+'</b>'+(r.chapter?' · Chapter '+r.chapter+', Statutes of '+r.year:'')+'</p>'+

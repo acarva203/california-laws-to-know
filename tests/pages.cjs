@@ -10,6 +10,9 @@ const listed=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[
 assert.deepEqual(listed,[origin+'/',...[...paths].sort().map(p=>origin+p)]);
 assert(read('robots.txt').includes('Sitemap: '+origin+'/sitemap.xml'));
 const reader=read('laws.html');
+const form=origin+'/corrections';
+assert(reader.includes('href="'+form+'"'));
+assert(read('index.html').includes('href="'+form+'"'));
 assert(read('404.html').includes('noindex'));
 assert.equal(fs.readdirSync('dist/laws').length,records.length);
 assert.equal(read('index.html'),fs.readFileSync('index.html','utf8'),'Regenerate the offline build as well.');
@@ -17,6 +20,9 @@ for(const r of records){
  const path='/laws/'+r.id.toLowerCase()+'/';
  const html=read(path.slice(1)+'index.html');
  assert(reader.includes('href="'+path+'"'),path);
+ const correction='href="'+form+'?law='+r.id.toLowerCase()+'">Report a correction</a>';
+ assert(reader.includes(correction),r.id+' missing a text directory correction link');
+ assert(html.includes(correction)&&html.slice(html.indexOf('<footer>')).includes(correction),r.id);
  assert(!/noindex|<script|<!--(INDEXING|CONTENT|TITLE|LAYOUT)-->/.test(html),r.id);
  for(const part of ['rel="canonical" href="'+origin+path+'"','<title>'+r.bill+' ('+r.year+')',
    '<h1>'+escaped(r.title)+'</h1>',escaped(r.summary),'href="'+escaped(r.url)+'"',
@@ -31,4 +37,4 @@ for(const r of records){
   assert(html.includes('href="'+escaped(source.url))&&html.includes(escaped(source.title)),path);
  }
 }
-console.log('Permanent pages OK:',paths.size,'unique URLs with source links, coverage, calendar, metadata, text index and sitemap.');
+console.log('Permanent pages OK:',paths.size,'unique URLs with source links, correction forms, coverage, calendar, metadata, text index and sitemap.');

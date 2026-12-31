@@ -143,8 +143,12 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 .record h3 button:hover { text-decoration: underline; text-decoration-thickness: 1px }
 .record p { margin-top: 5px; font-size: .955rem; line-height: 1.48; overflow-wrap: anywhere }
 .coverageLine, .resources { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px }
-.coverageLine { grid-column: 2; position: relative; z-index: 1; width: fit-content; max-width: 100%; font-size: .825rem; margin: 6px 0 -4px; line-height: 1.45 }
-.coverageLine span { color: var(--secondary) }
+.coverageLine { grid-column: 2; position: relative; z-index: 1; pointer-events: none; font-size: .825rem; margin: 6px 0 -4px; line-height: 1.45 }
+.coverageLine > span, .correction { color: var(--secondary) }
+.coverageLine a, .coverageLine button { pointer-events: auto }
+.coverageLine .correction { margin-inline-start: auto }
+.reportLine .correction { display: inline-block; padding-block: 7px }
+.correction:hover { color: var(--blue) }
 .coverageLine a, .coverageLine button, .resources a { padding-block: 4px; text-decoration: underline; overflow-wrap: anywhere }
 .coverageLine button:hover { text-decoration-thickness: 2px }
 .coverageDetail { margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
@@ -301,6 +305,7 @@ progress { width: 100%; display: block }
   .audIcon, .lawIcon { width: 16px; height: 16px }
   .record h3 { font-size: 1.08rem; padding-right: 14px; margin-top: 6px }
   .record p { font-size: .925rem }
+  .coverageLine .correction { margin-inline-start: 0 }
   .mark { top: 7px }
   #pages { gap: 2px; padding-top: 20px }
   .page { width: 32px }

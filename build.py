@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
-from src.lawpages import ORIGIN, law_path, write_pages
+from src.lawpages import ORIGIN, correction_link, law_path, write_pages
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--vercel', action='store_true', help='Build only the public site in dist/')
@@ -44,7 +44,8 @@ def text_directory(data):
                 f'<article id="{escape(r["id"])}"><h3>{bill} · {title}</h3>'
                 f'<p class="note">{kind} · {r["year"]}</p><p>{escape(r["summary"])}</p>'
                 f'<a href="{escape(r["url"])}">Official source for {bill}</a> · '
-                f'<a href="{law_path(r)}">Full entry for {bill} ({r["year"]})</a></article>')
+                f'<a href="{law_path(r)}">Full entry for {bill} ({r["year"]})</a> · '
+                f'{correction_link(r)}</article>')
         sections.append('<a href="#top">Back to topics</a></section>')
     return (read('laws.html').replace('<!--COUNT-->', f'{len(data["records"]):,}')
             .replace('<!--TOPICS-->', '\n'.join(topics)).replace('<!--ENTRIES-->', '\n'.join(sections)))
@@ -59,6 +60,7 @@ def recovery_files(data):
     for name, title in titles.items():
         reader = name == 'laws.html'
         files[name] = (shell.replace('<!--TITLE-->', title)
+                       .replace('<!--CORRECTION-->', correction_link())
                        .replace('<!--LAYOUT-->', 'reader' if reader else 'notice')
                        .replace('/*READER_CSS*/', read('laws.css') if reader else '')
                        .replace('<!--CONTENT-->', text_directory(data) if reader else read(name))).encode('utf-8')
