@@ -6,7 +6,7 @@ The December 29, 2026 snapshot includes 915 new laws, 97 changes under earlier l
 
 ## Open the guide
 
-**Upcoming changes** shows selected start dates and reporting deadlines in the next 90 California calendar days, counting today. Choose **All upcoming dates** to read further ahead. Search, audience, topic, type and saved filters apply to this list too. Open an entry to see who acts, the relevant section and the official source.
+Expand [**Upcoming changes**](https://guide.california-laws-to-know.workers.dev/#upcoming) below the audience filters for selected start dates and deadlines in the next 90 California calendar days, counting today. Choose **All upcoming dates** to read further ahead. Search, audience, topic, type and saved filters apply to the calendar too. Close it with the same heading. A link ending in `#upcoming` opens the section automatically.
 
 The calendar is an editorial selection. To update it, check the enacted text and any later amendments, then add the date, entry ID, type, plain-language description and section to [the calendar](src/upcoming.json). Update its review date and run both builds. Dates extracted from digests are research leads and never populate the calendar automatically.
 

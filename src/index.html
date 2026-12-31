@@ -45,16 +45,20 @@
   <div id="groups" role="group" aria-labelledby="who"></div>
 </section>
 <section class="wrap upcoming" id="upcoming" aria-labelledby="upcomingTitle">
-  <div class="line">
-    <h2 id="upcomingTitle">Upcoming changes</h2>
-    <select id="dateRange" aria-label="Upcoming date range">
-      <option value="90">Next 90 days</option>
-      <option value="all">All upcoming dates</option>
-    </select>
+  <h2><button id="toggleDates" type="button" data-icon="right" aria-expanded="false" aria-controls="datePanel">
+    <span id="upcomingTitle">Upcoming changes</span>
+    <span id="dateCount"></span>
+  </button></h2>
+  <div id="datePanel" hidden>
+    <div class="line">
+      <p id="dateNote" class="small" role="status"></p>
+      <select id="dateRange" aria-label="Upcoming date range">
+        <option value="90">Next 90 days</option>
+        <option value="all">All upcoming dates</option>
+      </select>
+    </div>
+    <ol id="calendar"></ol>
   </div>
-  <p id="dateNote" class="small" role="status"></p>
-  <ol id="calendar"></ol>
-  <button id="moreDates" aria-controls="calendar" class="action" hidden></button>
 </section>
 <section class="wrap directory" id="browse" aria-label="Directory" tabindex="-1">
 <div class="tools"><div class="resultTitle"><h2 id="rName">All changes</h2><span class="count" id="total"></span></div>

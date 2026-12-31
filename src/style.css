@@ -77,7 +77,13 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 #moreAud { display: none }
 
 /* Selected provisions in date order. Keep the full directory close by. */
-.upcoming { border-top: 1px solid var(--line); padding: 10px 0 12px }
+.upcoming { border-top: 1px solid var(--line) }
+#toggleDates { display: grid; width: 100%; min-height: 52px; padding: 10px 0; grid-template-columns: auto 1fr auto; align-items: center; text-align: left; gap: 2px 9px; letter-spacing: inherit }
+#toggleDates:hover #upcomingTitle { text-decoration: underline }
+#toggleDates .ico { width: 17px; height: 17px; color: var(--blue); stroke-width: 2 }
+#toggleDates[aria-expanded=true] .ico { transform: rotate(90deg) }
+#dateCount { color: var(--secondary); font-size: .875rem; font-weight: 400; letter-spacing: normal; font-variant-numeric: tabular-nums }
+#datePanel { padding-bottom: 12px }
 .upcoming .line { gap: 2px 12px; flex-wrap: wrap }
 #dateRange { color: var(--blue); min-height: 36px; border: 0; font-size: .875rem; max-width: 100%; text-align: right }
 #dateNote { color: var(--secondary) }
@@ -87,8 +93,15 @@ h2 { font-size: 1.05rem; letter-spacing: -.018em }
 #calendar time { color: var(--heading); font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums }
 #calendar .eventBill { justify-self: end; font-size: .875rem; color: var(--blue); text-decoration: underline }
 #calendar button:hover .eventText, #dateRange:hover { text-decoration: underline }
-#moreDates { font-size: .875rem; min-height: 36px }
+@media (prefers-reduced-motion: no-preference) {
+  #toggleDates .ico { transition: transform .15s ease-out }
+}
+@media (max-width: 375px) {
+  #dateCount { grid-column: 2 / -1 }
+}
 @media (max-width: 740px) {
+  #dateRange { text-align: left; field-sizing: content }
+  .upcoming .line { align-items: flex-start; flex-direction: column }
   #calendar button { grid-template-columns: 1fr auto; gap: 4px 12px }
   #calendar .eventText { grid-column: 1 / -1; grid-row: 2 }
 }

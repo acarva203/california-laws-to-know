@@ -119,8 +119,7 @@ const californiaDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angel
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const dateText=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));
 const eventTime=item=>'<time datetime="'+item.date+'">'+item.type+' '+dateText(item.date)+'</time>';
-const previewCount=2;
-let showEveryDate=false,lastDay='';
+let lastDay='';
 function renderCalendar(){
  const today=lastDay=californiaDay.format(new Date());
  // Add civil days in UTC to the California date, including today as day one.
@@ -129,30 +128,34 @@ function renderCalendar(){
  const cutoff=end.toISOString().slice(0,10);
  const ids=new Set(results.map(r=>r.id));
  const upcoming=calendar.events.filter(e=>e.date>=today&&ids.has(e.id));
- const items=$('dateRange').value==='all'?upcoming:upcoming.filter(e=>e.date<cutoff);
- const shown=showEveryDate?items:items.slice(0,previewCount);
+ const allDates=$('dateRange').value==='all';
+ const items=allDates?upcoming:upcoming.filter(e=>e.date<cutoff);
+ const eventCount=n=>count(n)+(n===1?' event':' events');
+ $('dateCount').textContent=items.length
+  ? (allDates?eventCount(items.length):count(items.length)+' in the next 90 days')
+  : (upcoming.length?eventCount(upcoming.length)+' later':'None listed');
  let note='Selected dates and deadlines · Checked '+dateText(calendar.checked);
  if(!items.length){
   note=upcoming.length?'No matching dates in the next 90 days. Choose “All upcoming dates” to see changes from '+dateText(upcoming[0].date)+'.':
    results.length<records.length?'No upcoming dates listed for these results. Try a different filter.':'No later dates are listed yet. Browse the January 1 guide below.';
  }
  $('dateNote').textContent=note;
- $('calendar').innerHTML=shown.map(e=>'<li><button type="button" data-event="'+e.id+'" aria-haspopup="dialog">'+
+ $('calendar').innerHTML=items.map(e=>'<li><button type="button" data-event="'+e.id+'" aria-haspopup="dialog">'+
   eventTime(e)+'<span class="eventText">'+esc(e.text)+'</span><span class="eventBill">'+esc(byId.get(e.id).bill)+'</span></button></li>').join('');
- const more=$('moreDates');
- more.hidden=items.length<=previewCount;
- more.setAttribute('aria-expanded',String(showEveryDate));
- more.textContent=showEveryDate?'Show fewer':'Show all '+items.length+' events';
 }
-function changeCalendar(){showEveryDate=false;renderCalendar()}
-$('dateRange').onchange=changeCalendar;
-$('moreDates').onclick=()=>{
- showEveryDate=!showEveryDate;
- renderCalendar();
- if(showEveryDate)$('calendar').querySelectorAll('button')[previewCount]?.focus();
- else $('upcoming').scrollIntoView({block:'nearest'});
-};
-function checkDay(){if(lastDay!==californiaDay.format(new Date()))changeCalendar()}
+function setDatesOpen(open){
+ $('datePanel').hidden=!open;
+ $('toggleDates').setAttribute('aria-expanded',String(open));
+ if(!open&&location.hash==='#upcoming'&&hosted)history.replaceState(null,'',location.pathname+location.search);
+}
+function followCalendarLink(){
+ if(location.hash==='#upcoming')setDatesOpen(true);
+}
+$('toggleDates').onclick=()=>setDatesOpen($('datePanel').hidden);
+$('dateRange').onchange=renderCalendar;
+window.addEventListener('hashchange',followCalendarLink);
+followCalendarLink();
+function checkDay(){if(lastDay!==californiaDay.format(new Date()))renderCalendar()}
 window.addEventListener('pageshow',checkDay);
 document.addEventListener('visibilitychange',checkDay);
 setInterval(checkDay,60000);
@@ -304,7 +307,7 @@ function render(){
  $('applied').innerHTML=active.map(([key,label])=>'<button data-remove="'+key+'"><span class="sr">Remove </span><span>'+esc(label)+'</span>'+ic('x')+'</button>').join('')+
   '<button class="action" data-reset>Reset all</button>'+(q?'<button class="action" data-ask-query>Ask Gemma</button>':'');
  results=search(q,{aud,topic,kind,saved:book?marks:null});
- changeCalendar();
+ renderCalendar();
  if(order==='alpha')results.sort((a,b)=>a.title.localeCompare(b.title));
  if(order==='number')results.sort((a,b)=>a.bill.localeCompare(b.bill,'en',{numeric:true})||b.year-a.year);
  if(order==='chapter')results.sort((a,b)=>b.year-a.year||a.chapter-b.chapter);
@@ -327,7 +330,7 @@ $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};
 $('q').oninput=()=>{$('clear').hidden=!$('q').value;if(!$('q').value&&state.q)change({q:''})};
 $('clear').onclick=()=>{$('q').value='';change({q:''});$('q').focus()};
 $('moreAud').onclick=()=>{let more=$('groups').classList.toggle('all');$('moreAud').textContent=more?'Show fewer':'All groups';$('moreAud').setAttribute('aria-expanded',more)};
-$('brand').onclick=e=>{e.preventDefault();reset();window.scrollTo(0,0)};
+$('brand').onclick=e=>{e.preventDefault();setDatesOpen(false);reset();window.scrollTo(0,0)};
 $('sources').onclick=$('scopeBottom').onclick=$('creditSources').onclick=()=>show($('about'));
 function linkDialog(hash,dialog){
  function sync(){
