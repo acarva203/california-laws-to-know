@@ -8,7 +8,8 @@ const vercel = 'https://california-laws-to-know.vercel.app';
 const publicGuide = 'https://guide.california-laws-to-know.workers.dev';
 const redirects = JSON.parse(readFileSync('vercel.json','utf8')).redirects;
 // A bill URL such as /#law/2025-AB435 sends only "/" to Vercel.
-assert.deepEqual(redirects.map(rule=>rule.source),['/','/:path*']);
+// The generic wildcard misses directory-index paths that end in a slash.
+assert.deepEqual(redirects.map(rule=>rule.source),['/','/laws/:record/','/:path*']);
 for (const rule of redirects) {
   assert.equal(rule.destination,publicGuide+rule.source);
   assert.equal(rule.permanent,true);
@@ -23,15 +24,17 @@ const disconnected = async () => {throw Error('connection interrupted')};
 
 // The same Vercel host redirects visitors and supplies the Worker's upstream.
 for (const method of ['GET','HEAD']) {
-  const response = await check('/laws.html?source=old',async (url,options) => {
-    assert.equal(url,vercel+'/laws.html?source=old');
-    assert.equal(options.method,method);
-    const [skip] = redirects[1].missing;
-    assert.equal(options.headers.get(skip.key),skip.value);
-    return new Response(null,{status:200});
-  },{method});
-  assert.equal(response.status,200);
-  assert.equal(response.headers.get('Location'),null);
+  for (const path of ['/laws.html?source=old','/laws/2025-ab435/?from=reader']) {
+    const response = await check(path,async (url,options) => {
+      assert.equal(url,vercel+path);
+      assert.equal(options.method,method);
+      const [skip] = redirects[0].missing;
+      assert.equal(options.headers.get(skip.key),skip.value);
+      return new Response(null,{status:200});
+    },{method});
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('Location'),null);
+  }
 }
 
 for (const code of [404,500,502,503,504,507,520]) {
