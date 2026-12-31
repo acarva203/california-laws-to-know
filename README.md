@@ -80,12 +80,26 @@ Every bill has session-specific links to CalMatters Digital Democracy and LegiSc
 
 ### Weekly source checks
 
-[Review California sources](https://github.com/acarva203/california-laws-to-know/actions/workflows/sources.yml) runs on Mondays at 15:17 UTC and on demand with **Run workflow** on `main`. Changes to the monitoring code or its inputs also trigger the official comparison. This read-only job uses public downloads and needs no secrets. It cannot publish edits or update the baseline.
+[Review California sources](https://github.com/acarva203/california-laws-to-know/actions/workflows/sources.yml) runs on Monday mornings. To check immediately, choose **Run workflow** on `main`. Changes to the monitoring code or its inputs also trigger an official comparison. The review job has read-only repository access. It cannot publish edits or change the baseline.
+
+The [Cloudflare timer](cloudflare/source-clock.mjs) starts the full review at **15:17 UTC on Mondays** (7:17 a.m. Pacific standard time or 8:17 a.m. Pacific daylight time). It checks again at 18:17 UTC. Both attempts look for a full review already requested on `main` that day. A review that flags changed sources counts as completed work. A cancelled or timed-out run can be retried. A push alone never replaces the weekly link check.
+
+The review workflow accepts [GitHub workflow dispatches](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) and has no GitHub cron schedule. A separate [backup](.github/workflows/source-backup.yml) checks at 19:17 UTC on Mondays and calls the review if needed. GitHub can [pause the backup after 60 days without repository activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Cloudflare runs independently. Both paths require GitHub Actions to be enabled and available.
+
+#### Maintaining the timer
+
+The `guide` Worker uses a [Cloudflare Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) configured in `wrangler.jsonc`. Its scheduled handler uses the encrypted Cloudflare secret `SOURCE_DISPATCH_TOKEN`. The public HTTP handler does not use that secret and has no endpoint for starting jobs. The timer calls only the GitHub API for this repository's `sources.yml` workflow.
+
+Before that token expires or if it is revoked, create a replacement [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=California+Laws+weekly+checks&target_name=acarva203&expires_in=365&actions=write) limited to this repository. Give **Actions** read and write access. Leave other optional permissions off. In Cloudflare, open **Workers & Pages → guide → Settings → Variables and Secrets**. Replace `SOURCE_DISPATCH_TOKEN` as a **Secret** and deploy. Keep the value out of Git, logs, and public variables. Confirm the next **Weekly source review from Cloudflare** in Actions, then retire the old token.
+
+If a run is missing, check the Worker's scheduled events, the credential's expiration and repository scope, and the [review run list](https://github.com/acarva203/california-laws-to-know/actions/workflows/sources.yml). The deployment log warns if it cannot confirm that the secret exists. Only GitHub can validate the token itself. A manual run can cover a missed week. To suspend monitoring, empty the `triggers.crons` array in `wrangler.jsonc`, deploy, and disable the backup schedule.
+
+#### Reading the results
 
 - The [Legislature’s session archives](https://downloads.leginfo.legislature.ca.gov/) supply chaptered bill records, XML checksums and the latest code section tables. The monitor reads the relevant byte ranges and compares every bill in the guide, new AB and SB chapters from 2026 onward, and all cited code sections, including those for Proposition 35. It follows new biennial archives as they appear.
 - It also checks the [Secretary of State’s chapter lists](https://www.sos.ca.gov/administration/bill-chapters), their PDFs from 2026 onward, and the text of the wage announcement linked in the guide. Changes can reflect formatting or publication updates. Review the official text before deciding what readers need to know.
 - Scheduled and manual runs check a rotating quarter of the direct official and independent coverage URLs. A second 404 or 410 flags a link. Rate limits, blocked requests and timeouts appear separately. The checker backs off from hosts that deny access. Derived search and tracker links are outside this batch.
-- The run summary lists changes, outages and digest dates in the next 45 days that still need classification. A failed check calls for review of an unavailable official source, a source change or a repeated missing link. Reminders and access restrictions on individual links are informational. The log has the complete list. Check [GitHub’s scheduling rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) if runs stop after 60 days of repository inactivity.
+- The run summary lists changes, outages and digest dates in the next 45 days that still need classification. A failed check calls for review of an unavailable official source, a source change or a repeated missing link. Reminders and access restrictions on individual links are informational. The log has the complete list.
 
 Run the checks locally with Python 3.10+ and a time zone database.
 
@@ -215,7 +229,7 @@ The `guide` Worker fetches public pages from the same Vercel host. It sets `X-Gu
 
 The Worker includes the error pages, text directory and PDF from its last deployment. A [missing URL](https://guide.california-laws-to-know.workers.dev/unknown/first-visit) returns the custom page with HTTP 404. For an upstream 500, 502, 503 or 504, the matching page keeps the original status. Other server errors use the 503 page with the original status. A connection failure returns 502 and a 10-second wait for response headers returns 504. Recovery responses have an `X-Guide-Recovery` header and are never cached by the HTTP cache.
 
-The [GitHub Actions workflow](.github/workflows/cloudflare.yml) builds the public files, tests the directory and recovery logic, and deploys the Worker with the latest backup pages, text directory and Help PDF. Deployments run in sequence. The final check requests a missing page and compares the response with the 404 page built from that commit.
+The [GitHub Actions workflow](.github/workflows/cloudflare.yml) builds the public files and tests the directory, recovery logic and scheduled handler. A local Worker runtime uses simulated GitHub responses to verify the compiled timer and check that public web requests cannot trigger a review. Deployments run in sequence and publish the Worker, its Cron Trigger, the backup pages, text directory and Help PDF. The final check requests a missing page and compares the response with the 404 page built from that commit.
 
 The `cloudflare-production` environment only allows the `main` branch. Its two encrypted secrets are `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token has the [Editor role for the guide Worker](https://developers.cloudflare.com/workers/authorization/) only. The publish step is the only step that receives these values.
 
@@ -224,11 +238,13 @@ If a run fails, review the [deployment log](https://github.com/acarva203/califor
 ```sh
 python3 build.py --vercel
 node tests/cloudflare.mjs
+node tests/source-clock.mjs
 npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
-cloudflare/node_modules/.bin/wrangler deploy --dry-run
+cloudflare/node_modules/.bin/wrangler deploy --dry-run --outdir .wrangler/clock-test
+node tests/source-clock-runtime.cjs .wrangler/clock-test
 ```
 
-Only the public guide and recovery files are involved. No DNS changes or paid bindings are required. The [Workers Free allowance](https://developers.cloudflare.com/workers/platform/pricing/) covers 100,000 requests per day across the account. Every request through this address invokes the Worker. If Cloudflare itself fails or the account runs out of daily requests, the Worker cannot serve the custom pages.
+The local tests use a fake credential. No DNS changes or paid bindings are required. The [Workers Free allowance](https://developers.cloudflare.com/workers/platform/pricing/) covers 100,000 requests per day across the account. Every request through this address invokes the Worker. If Cloudflare itself fails or the account runs out of daily requests, the Worker cannot serve the custom pages.
 
 ### Recovery pages
 

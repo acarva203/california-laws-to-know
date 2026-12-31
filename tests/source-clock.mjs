@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {startReview} from '../cloudflare/source-clock.mjs';
 
 const config = JSON.parse(readFileSync('wrangler.jsonc','utf8'));
-assert(config.triggers.crons.includes('17 15,18 * * MON'));
+assert.deepEqual(config.triggers.crons,['17 15,18 * * MON']);
 const workflow = readFileSync('.github/workflows/sources.yml','utf8');
 assert(!/^\s*schedule:/m.test(workflow));
 assert.match(workflow, /^  workflow_dispatch:/m);

@@ -19,9 +19,6 @@ const files = new Map([
 
 export default {
   async scheduled(controller, env) {
-    // A short commissioning window for this deployment only.
-    if (controller.cron !== '17 15,18 * * MON' &&
-        controller.scheduledTime >= Date.parse('2026-12-31T02:00:00Z')) return;
     await startReview(controller.scheduledTime, env.SOURCE_DISPATCH_TOKEN);
   },
   fetch(request) {
