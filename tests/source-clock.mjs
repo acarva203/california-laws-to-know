@@ -20,7 +20,7 @@ async function simulate(runs, expected, status = 200) {
   const send = async (url, options) => {
     calls.push(options.method);
     assert.equal(options.headers.Authorization,'Bearer '+key);
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     if (options.method === 'GET') {
       const query = new URL(url);
       assert.equal(query.origin+query.pathname,base+'/runs');
@@ -33,7 +33,7 @@ async function simulate(runs, expected, status = 200) {
     assert.deepEqual(JSON.parse(options.body),{ref:'main',inputs:{timer:true}});
     return new Response(null,{status});
   };
-  if (status >= 400) {
+  if (status >= 300) {
     await assert.rejects(startReview(time,key,send),{message:'Source dispatch failed (HTTP '+status+')'});
   } else {
     assert.equal(await startReview(time,key,send),expected?'dispatched':'already started');
@@ -43,13 +43,14 @@ async function simulate(runs, expected, status = 200) {
 
 await simulate([],true);
 await simulate([],true,204);
+await simulate([],true,307);
 await simulate([],true,403);
 for (const conclusion of [null, 'success', 'failure']) await simulate([{...run,conclusion}],false);
 for (const conclusion of ['cancelled','skipped','timed_out']) await simulate([{...run,conclusion}],true);
 await simulate([{...run,event:'push'}, {...run,head_branch:'other'},
                 {...run,created_at:'2027-03-08T15:17:10Z'}],true);
 await assert.rejects(startReview(time,'',()=>assert.fail('No request without a secret')),/SOURCE_DISPATCH_TOKEN/);
-for (const status of [401,403,429,503]) {
+for (const status of [301,401,403,429,503]) {
   await assert.rejects(startReview(time,key,async () => new Response(key,{status})),
     {message:'Source run lookup failed (HTTP '+status+')'});
 }

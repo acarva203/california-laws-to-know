@@ -4,7 +4,9 @@ const workflow = 'https://api.github.com/repos/acarva203/california-laws-to-know
 function github(token, path, send, body) {
   return send(workflow + path, {
     method: body ? 'POST' : 'GET',
-    redirect: 'error',
+    // Workers supports manual redirects on every compatibility date. Treat
+    // any 3xx as a failure below without forwarding authentication elsewhere.
+    redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: {
       'Accept': 'application/vnd.github+json',
