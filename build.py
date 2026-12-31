@@ -12,6 +12,7 @@ from src.lawpages import ORIGIN, law_path, write_pages
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--vercel', action='store_true', help='Build only the public site in dist/')
+parser.add_argument('--worker', action='store_true', help='Also prepare the private form handler for Wrangler')
 options = parser.parse_args()
 root = Path(__file__).resolve().parent
 def read(name):
@@ -70,6 +71,21 @@ def recovery_files(data):
 
 help_pdf = (root / 'help.pdf').read_bytes()
 directory = json.loads(read('data.json'))
+if options.worker:
+    # Only public labels are bundled with the handler. Never build form responses
+    # or submitted content into the static site or the service worker cache.
+    shell = (page('standalone.html')
+             .replace('<!--INDEXING-->', '<meta name="robots" content="noindex,nofollow">')
+             .replace('<!--CORRECTION-->', '')
+             .replace('content="no-referrer"', 'content="same-origin"')
+             .replace('<!--LAYOUT-->', 'corrections')
+             .replace('/*READER_CSS*/', (root / 'cloudflare/corrections.css').read_text(encoding='utf-8')))
+    labels = {r['id'].lower(): [r['bill'], r['year'], r['title']] for r in directory['records']}
+    output = root / '.wrangler' / 'form.mjs'
+    output.parent.mkdir(exist_ok=True)
+    output.write_text('export const shell = ' + json.dumps(shell) + ';\n'
+                      'export const labels = ' + json.dumps(labels, separators=(',', ':')) + ';\n'
+                      'export const origin = ' + json.dumps(ORIGIN) + ';\n', encoding='utf-8')
 calendar = json.loads(read('upcoming.json'))
 date.fromisoformat(calendar['checked'])
 events = {}

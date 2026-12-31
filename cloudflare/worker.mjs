@@ -1,6 +1,8 @@
-// Wrangler packages only these public files. The interactive guide stays on Vercel.
+// Keep the form on the Worker and the public directory on Vercel.
 import {serve} from './proxy.mjs';
 import {startReview} from './source-clock.mjs';
+import {correctionPage} from './corrections.mjs';
+export {CorrectionInbox} from './inbox.mjs';
 import missing from '../dist/404.html';
 import application from '../dist/500.html';
 import gateway from '../dist/502.html';
@@ -21,7 +23,10 @@ export default {
   async scheduled(controller, env) {
     await startReview(controller.scheduledTime, env.SOURCE_DISPATCH_TOKEN);
   },
-  fetch(request) {
+  fetch(request, env) {
+    if (new URL(request.url).pathname === '/corrections') {
+      return correctionPage(request, env.CORRECTIONS, env.REPORT_LIMIT);
+    }
     return serve(request, files);
   },
 };

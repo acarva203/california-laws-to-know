@@ -1,19 +1,9 @@
 // Test the actual Worker bundle in workerd, using only a fake secret and mocked origins.
 // Run the Wrangler dry build in the same way as .github/workflows/cloudflare.yml.
-const {createRequire}=require('node:module');
-const {Miniflare,convertV4MiniflareOptions}=createRequire(require.resolve('../cloudflare/package.json'))('miniflare');
-const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
-const folder=path.resolve(process.argv[2]);
+const {localWorker,config}=require('./local-worker.cjs');
+const assert=require('node:assert/strict');
 const calls=[];
-const config=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
-const mf=new Miniflare(convertV4MiniflareOptions({
- host:'127.0.0.1',workers:[{
-  name:config.name, compatibilityDate:config.compatibility_date, modulesRoot:folder,
-  bindings:{SOURCE_DISPATCH_TOKEN:'fixture-only'},
-  modules:['worker.js',...fs.readdirSync(folder).filter(x=>/\.(pdf|html)$/.test(x))].map(file=>({
-   type:file.endsWith('.pdf')?'Data':file.endsWith('.html')?'Text':'ESModule',path:path.join(folder,file)
-  })),
-  outboundService:async request=>{
+const mf=localWorker(process.argv[2],async request=>{
    const url=new URL(request.url);
    calls.push([url.hostname,request.method]);
    if(url.hostname==='api.github.com'){
@@ -26,9 +16,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({
    assert.equal(url.hostname,'california-laws-to-know.vercel.app');
    assert(!request.headers.has('Authorization'));
    return new Response('from website');
-  }
- }]
-}));
+});
 (async()=>{
  try{
   await mf.ready;

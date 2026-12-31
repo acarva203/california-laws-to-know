@@ -6,7 +6,14 @@
   "preview_urls": false,
   "observability": { "enabled": false },
   "triggers": { "crons": ["17 15,18 * * MON"] },
-  "build": { "command": "python3 build.py --vercel" },
+  "durable_objects": {
+    "bindings": [{ "name": "CORRECTIONS", "class_name": "CorrectionInbox" }]
+  },
+  "exports": { "CorrectionInbox": { "type": "durable-object", "storage": "sqlite" } },
+  "ratelimits": [
+    { "name": "REPORT_LIMIT", "namespace_id": "271013", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "build": { "command": "python3 build.py --vercel --worker" },
   "rules": [
     { "type": "Data", "globs": ["**/*.pdf"], "fallthrough": true }
   ]

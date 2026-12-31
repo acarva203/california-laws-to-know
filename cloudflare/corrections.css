@@ -1,0 +1,30 @@
+.corrections {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vh, 52px) 0 clamp(32px, 6vh, 64px);
+  overflow-wrap: anywhere;
+}
+.corrections h1 { font-size: clamp(1.78rem, 5vw, 2.15rem) }
+.corrections .subject { margin-top: 12px; max-width: none; line-height: 1.45 }
+.subject a { font-weight: 600 }
+.field { margin-top: 24px }
+.field label { display: block; font-weight: 600; color: var(--heading) }
+.field label span, .corrections .hint { color: var(--secondary); font-weight: 400; font-size: .92rem }
+.field .hint { margin-top: 3px }
+.field textarea, .field input {
+  display: block; width: 100%; padding: 10px 12px; margin-top: 7px;
+  font: inherit; color: var(--ink); border: 1px solid var(--secondary);
+  border-radius: 2px; background: white; caret-color: var(--blue);
+}
+.field textarea { resize: vertical; min-height: 110px }
+.corrections .error { color: #9a271c; margin-top: 7px; font-weight: 600 }
+.field [aria-invalid=true] { border: 2px solid #9a271c; padding: 9px 11px }
+.corrections .privacy { margin-top: 18px; max-width: none }
+.corrections .actions { margin-top: 22px; column-gap: 24px }
+.corrections button { font: inherit; font-weight: 600; border: 0; min-height: 46px; cursor: pointer; border-radius: 2px }
+.corrections button:hover { text-decoration: none }
+.corrections a, .corrections button { text-underline-offset: .2em }
+@media (max-width: 440px) {
+  .field { margin-top: 19px }
+  .corrections .actions { gap: 6px 18px }
+}

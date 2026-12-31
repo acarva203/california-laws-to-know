@@ -36,12 +36,13 @@ jobs:
           node tests/source-clock.mjs
       - name: Install the locked Wrangler CLI
         run: npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
-      - name: Test the bundled timer with simulated GitHub responses
+      - name: Test the bundled timer and private correction form in a local Worker
         env:
           WRANGLER_SEND_METRICS: "false"
         run: |
           cloudflare/node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/clock-test"
           node tests/source-clock-runtime.cjs "$RUNNER_TEMP/clock-test"
+          node tests/corrections-runtime.cjs "$RUNNER_TEMP/clock-test"
       - name: Publish the guide Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -60,6 +61,20 @@ jobs:
           else
             echo "::warning::Could not confirm the source timer secret. Check the guide Worker settings."
           fi
+      - name: Verify the correction form without submitting a report
+        run: |
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 12 -o "$RUNNER_TEMP/correction" \
+              "https://guide.california-laws-to-know.workers.dev/corrections?law=2025-ab435" &&
+              grep -q 'AB 435 (2025)' "$RUNNER_TEMP/correction" &&
+              grep -q 'method="post"' "$RUNNER_TEMP/correction"; then
+              echo "The live form identifies the selected law."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The live correction form did not load the expected entry."
+          exit 1
       - name: Verify the public recovery page
         run: |
           for attempt in {1..8}; do
