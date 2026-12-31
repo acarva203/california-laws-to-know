@@ -5,6 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false },
+  "triggers": { "crons": ["17 15,18 * * MON", "*/2 0,1 31 DEC *"] },
   "build": { "command": "python3 build.py --vercel" },
   "rules": [
     { "type": "Data", "globs": ["**/*.pdf"], "fallthrough": true }

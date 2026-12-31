@@ -33,6 +33,7 @@ jobs:
           node tests/check.cjs
           node tests/pages.cjs
           node tests/cloudflare.mjs
+          node tests/source-clock.mjs
       - name: Install the locked Wrangler CLI
         run: npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
       - name: Publish the guide Worker

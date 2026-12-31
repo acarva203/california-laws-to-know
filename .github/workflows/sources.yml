@@ -1,9 +1,14 @@
 name: Review California sources
+run-name: ${{ inputs.timer && 'Weekly source review from Cloudflare' || 'Review California sources' }}
 
 on:
-  schedule:
-    - cron: '17 15 * * 1' # Monday morning in California
+  workflow_call:
   workflow_dispatch:
+    inputs:
+      timer:
+        description: Requested by the Cloudflare schedule
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:

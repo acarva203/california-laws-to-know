@@ -1,0 +1,40 @@
+name: Weekly source review backup
+
+# Only this fallback has a GitHub schedule. sources.yml stays dispatchable
+# if GitHub disables this file after 60 days of repository inactivity.
+on:
+  schedule:
+    - cron: '17 19 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'acarva203/california-laws-to-know' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      started: ${{ steps.lookup.outputs.started }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lookup
+        name: Check for the Monday review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module >> "$GITHUB_OUTPUT" <<'JS'
+          import {alreadyStarted} from './cloudflare/source-clock.mjs';
+          const started = await alreadyStarted(Date.now(), process.env.GH_TOKEN).catch(() => false);
+          console.log('started=' + started);
+          JS
+
+  backup:
+    needs: check
+    if: needs.check.outputs.started != 'true'
+    uses: ./.github/workflows/sources.yml

@@ -1,5 +1,6 @@
 // Wrangler packages only these public files. The interactive guide stays on Vercel.
 import {serve} from './proxy.mjs';
+import {startReview} from './source-clock.mjs';
 import missing from '../dist/404.html';
 import application from '../dist/500.html';
 import gateway from '../dist/502.html';
@@ -17,6 +18,12 @@ const files = new Map([
 ]);
 
 export default {
+  async scheduled(controller, env) {
+    // A short commissioning window for this deployment only.
+    if (controller.cron !== '17 15,18 * * MON' &&
+        controller.scheduledTime >= Date.parse('2026-12-31T02:00:00Z')) return;
+    await startReview(controller.scheduledTime, env.SOURCE_DISPATCH_TOKEN);
+  },
   fetch(request) {
     return serve(request, files);
   },
