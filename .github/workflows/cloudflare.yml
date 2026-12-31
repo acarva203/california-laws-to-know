@@ -53,6 +53,13 @@ jobs:
             exit 1
           }
           cloudflare/node_modules/.bin/wrangler deploy --name guide --message "GitHub main $GITHUB_SHA"
+          # Only inspect binding metadata. Worker secret values stay in Cloudflare.
+          if cloudflare/node_modules/.bin/wrangler secret list --name guide --format json |
+             jq -e 'any(.[]; .name == "SOURCE_DISPATCH_TOKEN" and .type == "secret_text")' >/dev/null; then
+            echo "Cloudflare has the encrypted source timer credential."
+          else
+            echo "::warning::Could not confirm the source timer secret. Check the guide Worker settings."
+          fi
       - name: Verify the public recovery page
         run: |
           for attempt in {1..8}; do
